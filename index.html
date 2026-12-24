@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#7fa392">
+<title>Pour toi</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Figtree:wght@400;600&display=swap">
+<style>
+:root {
+  --volet: #7fa392; --volet-ombre: #5d8272; --volet-clair: #9dbcad;
+  --email: #1c3a8c; --email-fonce: #142b6b; --blanc: #f6f8fd;
+  --soir: #f7b592; --ciel: #fbe0b4; --encre: #1a2547;
+  --chiffres: "Abril Fatface", "Bodoni MT", Didot, Georgia, serif;
+  --texte: Figtree, "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { font: 400 1.0625rem/1.5 var(--texte); color: var(--encre); background: linear-gradient(#f3a08d, var(--soir) 45%, var(--ciel)) fixed; }
+[hidden] { display: none !important; }
+
+/* La maison */
+#maison { min-height: 100dvh; background: #efb79b; padding: 0 1.25rem 3rem; overflow-x: hidden; }
+#maison::before { content: ""; display: block; height: 34px; margin: 0 -1.25rem; background: radial-gradient(circle at 50% 0, #bf5f47 0 15px, #8f4332 15px 17px, transparent 17.5px) 0 14px / 36px 20px repeat-x, linear-gradient(#bf5f47 14px, transparent 14px); }
+.numero { width: fit-content; min-width: 9rem; margin: 1.75rem auto 2.25rem; padding: .7rem 1.4rem .8rem; text-align: center; color: var(--blanc); background: var(--email); border-radius: 12px; box-shadow: inset 0 0 0 4px var(--email), inset 0 0 0 6px var(--blanc), 0 3px 0 #a8644d; }
+.numero h1 { font: 400 1.25rem/1.2 var(--chiffres); }
+.numero strong { display: block; font: 400 3.25rem/1.05 var(--chiffres); }
+.fenetres { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 2.25rem 2rem; max-width: 44rem; margin: auto; }
+.fenetre { display: block; align-self: start; width: 100%; padding: 0; background: none; color: var(--encre); border-radius: 6px; }
+.fenetre:focus-visible { outline-color: var(--email); }
+.vitre { position: relative; display: block; height: 11.5rem; margin: 0 .25rem; perspective: 700px; background: linear-gradient(#f3a08d, #ffe3a8); border: 5px solid var(--blanc); }
+.vitre::after { content: ""; position: absolute; left: -14px; right: -14px; bottom: -15px; height: 10px; background: #fbe9dc; box-shadow: 0 3px 0 #c98468; }
+.vitre .volet { position: absolute; border-width: 6px; transition-duration: .6s; }
+.vitre .volet::before { background-size: 100% 100%; }
+.vitre .volet::after { display: none; }
+.vitre .gauche { border-right-width: 5px; } .vitre .droite { border-left-width: 5px; }
+.fenetre.ouverte .gauche { transform: rotateY(-104deg); }
+.fenetre.ouverte .droite { transform: rotateY(104deg); }
+.nom { display: block; margin-top: 1.6rem; font: 400 1.2rem/1.2 var(--chiffres); word-spacing: .1em; }
+
+.etat { display: block; margin-top: .2rem; font: 400 1rem/1.3 var(--texte); }
+.coincee .gauche { animation: coince-g .45s; } .coincee .droite { animation: coince-d .45s; }
+@keyframes coince-g { 30%, 70% { transform: rotateY(-14deg); } 50% { transform: none; } }
+@keyframes coince-d { 30%, 70% { transform: rotateY(14deg); } 50% { transform: none; } }
+
+/* Une piece */
+.piece { min-height: 100dvh; padding: 1.25rem 1.5rem 3rem; max-width: 40rem; margin: auto; }
+#maison h1, .piece h1 { outline: none; }
+.piece h1 { font: 400 clamp(2.1rem, 9vw, 3rem)/1.15 var(--chiffres); margin: 1.25rem 0 1rem; text-wrap: balance; }
+.retour { width: auto; padding: 0 1.1rem; background: var(--email); color: var(--blanc); }
+
+/* Nos souvenirs : le globe derriere une fenetre, puis une fenetre par voyage */
+.hublot canvas { display: block; width: 100%; height: clamp(15rem, 100dvh - 33rem, 27rem); touch-action: pan-y; cursor: grab; }
+.etape { min-height: 13rem; margin-top: 2.4rem; }
+.route { font: 400 1.5rem/1.2 var(--chiffres); word-spacing: .1em; text-align: center; }
+.route:not(:empty) { padding-top: 4.5rem; }
+.depart { text-align: center; padding-top: 1.75rem; }
+.depart p { font-size: 1.2rem; margin-bottom: 1.1rem; }
+.depart button, .voir { background: var(--email); color: var(--blanc); }
+.suite-chasse { margin-top: 1.75rem; }
+.suite-chasse p { margin-bottom: .8rem; text-wrap: balance; }
+.depart:has(.suite-chasse:not([hidden])) > button { background: var(--blanc); color: var(--email-fonce); }
+.arret { display: grid; grid-template-columns: minmax(8rem, 40%) 1fr; gap: 0 1.9rem; align-items: center; padding-left: .6rem; }
+.arret .vitre { height: auto; aspect-ratio: 3 / 4; margin: 0; }
+.arret .vitre img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.arret.ouverte .gauche { transform: rotateY(-104deg); }
+.arret.ouverte .droite { transform: rotateY(104deg); }
+.arret h2 { font: 400 clamp(1.6rem, 7vw, 2.4rem)/1.1 var(--chiffres); word-spacing: .1em; outline: none; }
+.arret p { margin: .3rem 0 1.1rem; }
+.arret button { padding: .4rem .6rem; font-size: 1rem; }
+.arret .suite { margin-top: .6rem; background: var(--blanc); color: var(--email-fonce); }
+.arret button:focus-visible, .depart button:focus-visible, .lieux button:focus-visible { outline-color: var(--encre); }
+.lieux { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.lieux button { flex: 1 0 auto; width: auto; min-height: 2.75rem; padding: 0 .8rem; font-size: 1rem; background: #fff3e4; color: var(--encre); }
+.lieux button[aria-current] { background: var(--email); color: var(--blanc); }
+.planche { display: grid; gap: 3.25rem; padding: .5rem 0 1.5rem; }
+.planche figure { margin: 0; }
+.planche figcaption { margin: 2.1rem .6rem 0; font-size: 1.2rem; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+.attente { margin-bottom: 1rem; }
+.cadre { display: block; position: relative; border: 7px solid var(--blanc); margin: 0 .6rem; }
+.cadre::after { content: ""; position: absolute; left: -17px; right: -17px; bottom: -21px; height: 14px; background: #fff3e4; box-shadow: 0 4px 0 #c98468; }
+.cadre img { display: block; width: 100%; height: auto; }
+
+/* Nos bons : des tickets a souche */
+.bons { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.bon { --souche: 4.5rem; display: grid; grid-template-rows: 1fr var(--souche); border-radius: 10px; -webkit-mask: radial-gradient(circle 11px at 0 calc(100% - var(--souche)), #0000 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 11px at 100% calc(100% - var(--souche)), #0000 97%, #000) 100% 0 / 51% 100% no-repeat; mask: radial-gradient(circle 11px at 0 calc(100% - var(--souche)), #0000 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 11px at 100% calc(100% - var(--souche)), #0000 97%, #000) 100% 0 / 51% 100% no-repeat; }
+.bon .haut { padding: 1.35rem 1.5rem 1.25rem; }
+.bon h2 { font: 400 1.9rem/1.1 var(--chiffres); word-spacing: .1em; margin-bottom: .4rem; text-wrap: balance; }
+.bon .souche { display: flex; align-items: center; gap: .6rem; margin: 0 1.25rem; border-top: 2px dashed currentColor; }
+.bon .souche > * { flex: 1; }
+.bon button, .bon a { display: grid; place-items: center; min-height: 2.9rem; padding: 0 .5rem; font: 600 1rem/1.15 var(--texte); text-align: center; text-decoration: none; border-radius: 8px; background: none; color: inherit; }
+.bon button:focus-visible, .bon a:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }
+.bon .envoyer { background: var(--blanc); color: var(--email-fonce); }
+.bon.vert .envoyer, .bon.ocre .envoyer, .bon.rose .envoyer { background: var(--email); color: var(--blanc); }
+.bon.utilise .haut { opacity: .55; }
+.bon.utilise h2 { text-decoration: line-through; text-decoration-thickness: 3px; }
+.bon .souche .date { flex: 2; font-weight: 600; }
+
+/* La chasse au tresor : une plaque a remplir par lettre, puis les volets s'ouvrent sur la lettre */
+.mot { display: flex; gap: 8px; max-width: 18rem; margin-top: .5rem; }
+.mot span, .plaque-lettre { display: grid; place-items: center; font: 400 1.9rem/1 var(--chiffres); color: var(--blanc); background: var(--email); border-radius: 6px; box-shadow: inset 0 0 0 2px var(--email), inset 0 0 0 3.5px var(--blanc); }
+.mot span { flex: 1; height: 4.4rem; font-size: 2.6rem; }
+.mot span:empty { background: #fff3e4; box-shadow: inset 0 0 0 2px #c98468; }
+.carnet { margin: 1.6rem 0 1.25rem; }
+.carnet h2 { margin: .15rem 0 .5rem; font: 400 clamp(1.5rem, 6.6vw, 2rem)/1.2 var(--chiffres); word-spacing: .1em; text-wrap: balance; }
+.carnet .aide { font-weight: 600; }
+.chercher { background: var(--email); color: var(--blanc); }
+.coup, .refaire { margin-top: .6rem; background: var(--blanc); color: var(--email-fonce); }
+.vitre.tresor { width: min(100% - 3.4rem, 19rem); height: auto; aspect-ratio: 4 / 5; margin: 2.2rem auto 2.4rem; }
+.tresor img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tresor .volet { transition-duration: 1.4s; }
+.tresor.ouverte .gauche { transform: rotateY(-104deg); }
+.tresor.ouverte .droite { transform: rotateY(104deg); }
+.lettre { margin: 2.75rem 0 1.5rem; padding: 1.75rem 1.4rem; background: var(--blanc); border-radius: 4px; box-shadow: 0 3px 0 #c98468; font-size: 1.15rem; line-height: 1.65; outline: none; overflow-wrap: anywhere; }
+.lettre p { white-space: pre-line; }
+.lettre p + p { margin-top: 1.1em; }
+#chasse button:focus-visible, .bande button:focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; }
+/* L'indice en cours reste en bas pendant qu'elle regarde les photos */
+.bande { position: fixed; z-index: 4; left: .6rem; right: .6rem; bottom: calc(.6rem + env(safe-area-inset-bottom)); max-width: 38rem; margin: auto; display: grid; grid-template-columns: 1fr auto; gap: .35rem .9rem; align-items: start; padding: .95rem 1.1rem; color: var(--blanc); background: var(--email); border-radius: 12px; box-shadow: inset 0 0 0 3px var(--email), inset 0 0 0 4.5px var(--blanc), 0 6px 18px #1a254766; line-height: 1.35; }
+.bande .texte { font-weight: 600; }
+.bande .dit { grid-column: 1 / -1; font-weight: 600; color: var(--ciel); }
+.bande .dit:empty { display: none; }
+.bande .outils { display: grid; gap: .3rem; }
+.bande button { width: auto; min-height: 2.75rem; padding: 0 .9rem; font-size: 1rem; background: var(--blanc); color: var(--email-fonce); }
+.bande .pause { background: none; color: var(--blanc); }
+.bande button:focus-visible { outline-color: var(--ciel); }
+.bande.rate { animation: non .4s; }
+.en-chasse .piece { padding-bottom: 14rem; }
+.en-chasse .planche .cadre { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.en-chasse .planche .cadre:focus-visible { outline: 3px solid var(--email); outline-offset: 4px; }
+.plaque-lettre { position: absolute; z-index: 1; right: .7rem; top: .7rem; width: 3.6rem; height: 3.6rem; font-size: 2.2rem; animation: pose .5s cubic-bezier(.2,.8,.3,1.2); }
+@keyframes pose { from { transform: scale(2.4) rotate(-14deg); opacity: 0; } }
+
+/* La capsule temporelle : deux enveloppes, un cachet de cire quand c'est scelle */
+.plis { display: grid; gap: 1.5rem; margin-top: 1.75rem; }
+.pli { position: relative; padding: 6.4rem 1.4rem 1.4rem; background: var(--blanc); border-radius: 6px; box-shadow: 0 3px 0 #c98468; }
+.pli::before { content: ""; position: absolute; inset: 0 0 auto; height: 5.2rem; background: #dfe6f5; clip-path: polygon(0 0, 100% 0, 50% 100%); border-radius: 6px 6px 0 0; }
+.pli .cire { position: absolute; top: 3.1rem; left: 50%; width: 3.6rem; height: 3.6rem; margin-left: -1.8rem; display: grid; place-items: center; font: 400 1.8rem/1 var(--chiffres); color: #ffe9e2; background: #b2453a; border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%; box-shadow: inset 0 0 0 5px #b2453a, inset 0 0 0 7px #8f332a, 0 3px 6px #1a254755; }
+.pli.neuf .cire { animation: pose .5s cubic-bezier(.2,.8,.3,1.2); }
+.pli h2 { font: 400 1.7rem/1.15 var(--chiffres); word-spacing: .1em; }
+.pli p { margin: .3rem 0 0; text-wrap: pretty; }
+.pli .mot-ouvert { margin-top: .9rem; font-size: 1.15rem; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.pli label { display: block; font-weight: 600; }
+.pli textarea { display: block; width: 100%; min-height: 14rem; margin: .8rem 0 .5rem; padding: .9rem 1rem; font: 400 1.0625rem/1.55 var(--texte); color: var(--encre); background: #fff; border: 2px solid #8fa5e0; border-radius: 8px; resize: vertical; }
+.pli textarea:focus { outline: 3px solid var(--email); outline-offset: 1px; }
+.pli button { margin-top: .7rem; background: var(--email); color: var(--blanc); }
+.pli button.discret { background: #dfe6f5; color: var(--email-fonce); }
+.pli button:focus-visible { outline-color: var(--encre); }
+
+/* Le wrapped */
+#wrapped { position: fixed; inset: 0; z-index: 5; outline: none; background: var(--email); }
+.ecran { position: absolute; inset: 0; display: none; flex-direction: column; justify-content: center; gap: 1.1rem; padding: 6.5rem 1.75rem 2.5rem; }
+.ecran.actuel { display: flex; animation: entree-ecran .45s cubic-bezier(.3,.7,.2,1); }
+@keyframes entree-ecran { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+.ecran > * { width: 100%; max-width: 34rem; margin-inline: auto; }
+.ecran h2 { font: 400 clamp(2rem, 8.6vw, 3.25rem)/1.12 var(--chiffres); word-spacing: .1em; text-wrap: balance; }
+.ecran h2.geant { font-size: clamp(3.4rem, 17vw, 7rem); line-height: 1; }
+.ecran .nombre { display: block; font-size: clamp(6rem, 33vw, 11rem); line-height: .95; font-variant-numeric: tabular-nums; }
+.ecran .nombre.long { font-size: clamp(4rem, 25vw, 9.5rem); line-height: 1; margin-bottom: .1em; white-space: nowrap; word-spacing: -.1em; }
+.ecran p { font-size: 1.2rem; }
+.bleu { background: var(--email); color: var(--blanc); }
+.nuit { background: #0e1f52; color: var(--blanc); }
+.soir { background: linear-gradient(#f3a08d, var(--soir) 45%, var(--ciel)); color: var(--encre); }
+.vert { background: var(--volet-clair); color: var(--encre); }
+.ocre { background: #f2bd55; color: var(--encre); }
+.rose { background: #f4a9b4; color: var(--encre); }
+.ecran p.grand-nombre { font: 400 clamp(2.3rem, 11.5vw, 4.5rem)/1 var(--chiffres); white-space: nowrap; }
+.podium { list-style: none; padding: 0; display: flex; gap: .75rem; height: min(46vh, 24rem); margin-top: 1rem; }
+.podium li { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: .5rem; }
+.podium span { font-size: clamp(2.75rem, 14vw, 4.5rem); line-height: 1.1; }
+.podium b { width: 100%; min-height: 3rem; padding-top: .7rem; text-align: center; font: 400 1.75rem/1 var(--chiffres); background: var(--blanc); color: var(--email-fonce); border-radius: 8px 8px 0 0; }
+.podium b { height: calc(var(--h) * .78); transform-origin: bottom; }
+.actuel .podium b { animation: monte .8s cubic-bezier(.2,.8,.3,1) backwards; }
+@keyframes monte { from { transform: scaleY(0); } }
+.ecran h2.grand { font-size: clamp(2.6rem, 12vw, 4.75rem); line-height: 1.06; }
+.villes { list-style: none; padding: 0; font: 400 clamp(2rem, 9vw, 3.25rem)/1.2 var(--chiffres); }
+.disque { aspect-ratio: 1; border-radius: 50%; margin-bottom: 1rem; background: radial-gradient(circle, #f4a9b4 0 4%, var(--email) 4.5% 30%, transparent 30.5%), conic-gradient(#ffffff30, transparent 12% 38%, #ffffff30 50%, transparent 62% 88%, #ffffff30), repeating-radial-gradient(circle, #1a2547 0 5px, #26335c 5px 6px); animation: tourne 6s linear infinite; }
+.ecran > .disque { width: min(58vw, 15rem); margin-left: auto; margin-right: 0; }
+.disque::after { content: ""; position: absolute; left: 50%; top: 37%; width: 12%; height: 3%; margin-left: -6%; border-radius: 2px; background: #f4a9b4; }
+.disque { position: relative; }
+@keyframes tourne { to { transform: rotate(1turn); } }
+.qcm { position: relative; z-index: 3; display: grid; gap: .6rem; }
+.qcm button { text-align: left; padding: 0 1.1rem; background: #fff6e2; color: var(--encre); }
+.qcm button:focus-visible { outline-color: var(--email); }
+.qcm.repondu button { cursor: default; opacity: .55; }
+.qcm.repondu .juste { opacity: 1; background: var(--email); color: var(--blanc); }
+.qcm.repondu .choisi { opacity: 1; box-shadow: 0 0 0 3px var(--encre); }
+.verdict { min-height: 3em; font-weight: 600; }
+.entrer { position: relative; z-index: 3; margin-top: 1rem; background: var(--email); color: var(--blanc); }
+.progres { position: absolute; z-index: 4; top: calc(.75rem + env(safe-area-inset-top)); left: 1rem; right: 1rem; display: flex; gap: 4px; pointer-events: none; }
+.progres i { flex: 1; height: 4px; border-radius: 2px; background: currentColor; opacity: .3; }
+.progres i.vu { opacity: 1; }
+#wrapped .fermer { position: absolute; z-index: 4; top: calc(1.4rem + env(safe-area-inset-top)); right: .5rem; width: auto; padding: 0 .75rem; background: none; color: inherit; }
+#wrapped .zone { position: absolute; z-index: 2; top: 5rem; bottom: 0; background: none; border-radius: 0; height: auto; }
+#wrapped .zone:focus-visible { outline-color: currentColor; outline-offset: -6px; }
+.zone.avant { left: 0; width: 30%; } .zone.apres { right: 0; width: 70%; }
+#wrapped.clair { color: var(--encre); } #wrapped.sombre { color: var(--blanc); }
+
+/* Volets */
+#entree { position: fixed; inset: 0; z-index: 10; perspective: 1400px; overflow: hidden auto; display: grid; place-items: center; padding: 1rem; }
+.volet { position: fixed; top: 0; bottom: 0; width: 50%; background: var(--volet); border: 1.1rem solid var(--volet); box-shadow: inset 0 0 0 2px var(--volet-ombre); transition: transform 1.5s cubic-bezier(.6,.05,.25,1); }
+.volet::before { content: ""; position: absolute; inset: 2px; background: repeating-linear-gradient(var(--volet-clair) 0 2px, var(--volet) 2px 17px, var(--volet-ombre) 17px 21px); }
+.gauche { left: 0; transform-origin: left; border-right-width: .7rem; }
+.droite { right: 0; transform-origin: right; border-left-width: .7rem; }
+.gauche::after { content: ""; position: absolute; top: -1.1rem; bottom: -1.1rem; right: -.7rem; width: 2px; background: #3f6153; }
+#entree.ouvert { overflow: hidden; }
+#entree.ouvert .gauche { transform: rotateY(-105deg); }
+#entree.ouvert .droite { transform: rotateY(105deg); }
+
+/* Plaque emaillee */
+#plaque { position: relative; width: min(100%, 25rem); padding: 2rem 1.5rem 1.5rem; color: var(--blanc); text-align: center; background: var(--email); border-radius: 14px; box-shadow: inset 0 0 0 5px var(--email), inset 0 0 0 8px var(--blanc), 0 10px 24px #1f3b2f73; transition: opacity .35s, transform .35s; }
+.ouvert #plaque { opacity: 0; transform: scale(.96); }
+#plaque h1 { font: 400 1.75rem/1.2 var(--chiffres); margin-bottom: 1.25rem; text-wrap: balance; word-spacing: .1em; }
+.cases { position: relative; display: flex; justify-content: center; gap: 4px; }
+.cases span { flex: 1; max-width: 3rem; height: 3.6rem; display: grid; place-items: center; font: 400 1.9rem/1 var(--chiffres); background: var(--email-fonce); border-bottom: 3px solid #8fa5e0; border-radius: 4px 4px 0 0; transition: margin .35s; }
+.cases span.active { border-color: var(--ciel); }
+#code { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: text; }
+.cases:focus-within { outline: 2px solid var(--ciel); outline-offset: 5px; border-radius: 4px; }
+.date .cases span:nth-of-type(2), .date .cases span:nth-of-type(4) { margin-right: 10px; }
+#message { text-wrap: balance; min-height: 1.5em; margin: .85rem 0; }
+button { font: 600 1.0625rem/1.2 var(--texte); min-height: 3rem; width: 100%; border-radius: 8px; cursor: pointer; border: 0; }
+button:focus-visible { outline: 3px solid var(--ciel); outline-offset: 3px; }
+#ouvrir { background: var(--blanc); color: var(--email-fonce); }
+#ouvrir:disabled { opacity: .7; cursor: wait; }
+#indice { margin-top: .5rem; background: none; color: var(--blanc); text-decoration: underline; text-underline-offset: 4px; }
+#texte-indice { margin-top: .85rem; padding: .85rem 1rem; background: var(--ciel); color: var(--encre); border-radius: 8px; font-weight: 600; text-wrap: balance; word-spacing: .1em; }
+.rate .cases { animation: non .4s; }
+@keyframes non { 25% { transform: translateX(-8px); } 50% { transform: translateX(7px); } 75% { transform: translateX(-4px); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01s !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<main id="dedans" hidden></main>
+
+<div id="entree">
+  <div class="volet gauche"></div><div class="volet droite"></div>
+  <form id="plaque" novalidate autocomplete="off">
+    <h1>Il faut un code pour ouvrir</h1>
+    <div class="cases">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+      <input id="code" type="text" inputmode="numeric" autocomplete="off" aria-label="Code à 6 chiffres" aria-describedby="message">
+    </div>
+    <p id="message" role="status">6 chiffres</p>
+    <button id="ouvrir" type="submit">Ouvrir</button>
+    <button id="indice" type="button" aria-expanded="false" aria-controls="texte-indice">Voir l'indice</button>
+    <p id="texte-indice" tabindex="-1" hidden>C'est une date très importante pour nous.</p>
+  </form>
+</div>
+
+<script>
+const ITERATIONS = 600000;
+let telechargement;
+const chargerCoffre = () => telechargement ??= fetch('coffre.bin?v=my0tvxqy').then((r) => { if (!r.ok) throw new Error('coffre'); return r.arrayBuffer(); }).catch((e) => { telechargement = null; throw e; });
+chargerCoffre().catch(() => {});
+const $ = (id) => document.getElementById(id);
+const plaque = $('plaque'), champ = $('code'), cases = [...document.querySelectorAll('.cases span')];
+
+function afficher() {
+  champ.value = champ.value.replace(/\D/g, '').slice(0, 6);
+  cases.forEach((el, i) => {
+    el.textContent = champ.value[i] ?? '';
+    el.classList.toggle('active', i === Math.min(champ.value.length, 5));
+  });
+}
+champ.addEventListener('input', () => { afficher(); $('message').textContent = $('texte-indice').hidden ? '6 chiffres' : "2 chiffres pour le jour, le mois et l'année"; });
+// Le curseur reste a la fin, puisqu'il est invisible
+champ.addEventListener('select', () => champ.setSelectionRange(6, 6));
+champ.addEventListener('click', () => champ.setSelectionRange(6, 6));
+
+$('indice').addEventListener('click', () => {
+  $('texte-indice').hidden = false;
+  $('indice').hidden = true;
+  plaque.classList.add('date');
+  $('message').textContent = "2 chiffres pour le jour, le mois et l'année";
+  champ.setAttribute('aria-label', 'Code à 6 chiffres : jour, mois, année');
+  $('texte-indice').focus();
+});
+
+// La fin du lien (apres #) contient une cle au hasard : sans elle, le code seul ne suffit pas
+let cleLien = location.hash.slice(1);
+try { if (cleLien) localStorage.setItem('cle', cleLien); else cleLien = localStorage.getItem('cle') ?? ''; } catch {}
+let cleOuverte;
+async function dechiffrer(code) {
+  const coffre = new Uint8Array(await chargerCoffre());
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code + '.' + cleLien), 'PBKDF2', false, ['deriveKey']);
+  const cle = await crypto.subtle.deriveKey(
+    { name: 'PBKDF2', hash: 'SHA-256', salt: coffre.subarray(0, 16), iterations: ITERATIONS },
+    base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  const clair = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: coffre.subarray(16, 28) }, cle, coffre.subarray(28));
+  cleOuverte = cle;
+  return new TextDecoder().decode(clair);
+}
+
+plaque.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if ($('ouvrir').disabled) return;
+  const manque = 6 - champ.value.length;
+  if (manque) {
+    $('message').textContent = manque === 1 ? 'Il manque 1 chiffre.' : `Il manque ${manque} chiffres.`;
+    champ.focus();
+    return;
+  }
+  if (!cleLien) { $('message').textContent = "Il manque la fin du lien. Ouvre-le depuis le message d'origine."; return; }
+  $('ouvrir').disabled = true;
+  $('message').textContent = 'Un instant...';
+  try {
+    ouvrir(await dechiffrer(champ.value));
+  } catch (err) {
+    $('ouvrir').disabled = false;
+    if (err.name !== 'OperationError') {
+      $('message').textContent = crypto.subtle ? 'La connexion a coupé. Réessaie dans un instant.' : 'Ce navigateur ne peut pas ouvrir la page. Essaie avec un autre.';
+      return;
+    }
+    $('message').textContent = $('texte-indice').hidden
+      ? "Ce n'est pas le bon code. L'indice peut t'aider."
+      : "Ce n'est pas cette date. Essaie encore.";
+    champ.value = ''; afficher(); champ.focus();
+    plaque.classList.remove('rate'); void plaque.offsetWidth; plaque.classList.add('rate');
+  }
+});
+
+const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const memoire = {
+  vu() { try { return localStorage.getItem('wrapped-vu') === '1'; } catch { return false; } },
+  noter() { try { localStorage.setItem('wrapped-vu', '1'); } catch {} }
+};
+let wrapped, ecrans, numero = 0, jours = 0;
+
+function ouvrir(html) {
+  const dedans = $('dedans');
+  dedans.innerHTML = html;
+  wrapped = $('wrapped'); wrapped.tabIndex = -1; ecrans = [...wrapped.querySelectorAll('.ecran')];
+  calculer(dedans);
+  construireMaison(dedans);
+  preparerGlobe(dedans);
+  preparerBons(dedans);
+  preparerCapsule(dedans);
+  preparerChasse(dedans);
+  preparerWrapped();
+  dedans.hidden = false;
+  champ.blur();
+  // Premiere visite : le wrapped s'ouvre tout seul. Ensuite, c'est une fenetre parmi les autres.
+  history.scrollRestoration = 'manual';
+  history.replaceState({ vue: 'maison' }, '');
+  if (memoire.vu()) montrer('maison'); else aller('wrapped');
+  $('entree').classList.add('ouvert');
+  setTimeout(() => $('entree').remove(), 1500);
+}
+
+function calculer(racine) {
+  const [a, m, j] = wrapped.dataset.debut.split('-').map(Number), d = new Date(), JOUR = 864e5;
+  const debut = Date.UTC(a, m - 1, j);
+  jours = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - debut) / JOUR);
+  // Fine Line (la chanson) dure 6 min 17 s
+  const valeurs = { jours, fineLine: Math.floor(jours * 86400 / 377), noels: d.getFullYear() - a + (d.getMonth() === 11 ? 1 : 0) };
+  racine.querySelectorAll('[data-calcul]').forEach((el) => { el.textContent = valeurs[el.dataset.calcul].toLocaleString('fr-FR'); });
+}
+
+// Texte a afficher si la fenetre est encore fermee, sinon rien
+function fermeture(piece) {
+  if (!piece.dataset.ouvre) return piece.dataset.ferme ?? '';
+  const [a, m, j] = piece.dataset.ouvre.split('-').map(Number), date = new Date(a, m - 1, j);
+  return new Date() >= date ? '' : "S'ouvre le " + date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function construireMaison(dedans) {
+  const maison = document.createElement('section');
+  maison.id = 'maison'; maison.hidden = true;
+  maison.innerHTML = `<div class="numero"><h1 tabindex="-1">Chez nous</h1><strong>${jours.toLocaleString('fr-FR')}</strong></div>
+    <div class="fenetres"></div>`;
+  const ajouter = (id, nom, etat) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'fenetre'; b.dataset.vue = id;
+    b.innerHTML = '<span class="vitre"><span class="volet gauche"></span><span class="volet droite"></span></span><span class="nom"></span>';
+    b.lastChild.textContent = nom;
+    if (etat) {
+      const e = document.createElement('span');
+      e.className = 'etat'; e.textContent = etat; b.append(e);
+      b.setAttribute('aria-disabled', 'true');
+      b.addEventListener('animationend', () => b.classList.remove('coincee'));
+      b.addEventListener('click', () => { b.classList.remove('coincee'); void b.offsetWidth; b.classList.add('coincee'); });
+      maison.querySelector('.fenetres').append(b);
+      return;
+    }
+    b.addEventListener('click', () => {
+      b.classList.add('ouverte');
+      setTimeout(() => aller(id), calme ? 0 : 480);
+    });
+    maison.querySelector('.fenetres').append(b);
+  };
+  ajouter('wrapped', 'Notre wrapped');
+  dedans.querySelectorAll('.piece').forEach((p) => {
+    if (!p.matches('.galerie')) ajouter(p.id, p.dataset.nom, fermeture(p));
+    const titre = document.createElement('h1'), retour = document.createElement('button');
+    titre.textContent = p.dataset.nom; titre.tabIndex = -1;
+    retour.type = 'button'; retour.className = 'retour'; retour.textContent = 'Retour';
+    retour.addEventListener('click', () => history.back());
+    p.prepend(retour, titre);
+  });
+  dedans.prepend(maison);
+}
+
+/* Navigation : le bouton retour du telephone ramene a la maison */
+function aller(vue) {
+  if (history.state?.vue === vue) return;
+  history.pushState({ vue }, '');
+  montrer(vue);
+}
+addEventListener('popstate', (e) => { if (wrapped) montrer(e.state?.vue ?? 'maison'); });
+let vueActuelle;
+function montrer(vue) {
+  const avant = vueActuelle; vueActuelle = vue; majChasse();
+  if (!wrapped.hidden && vue !== 'wrapped') memoire.noter();
+  [$('maison'), wrapped, ...document.querySelectorAll('.piece')].forEach((el) => { el.hidden = el.id !== vue; });
+  if (vue === 'wrapped') {
+    wrapped.querySelectorAll('.qcm').forEach((q) => { q.classList.remove('repondu'); [...q.children].forEach((b) => b.classList.remove('juste', 'choisi')); q.parentElement.querySelector('.verdict').textContent = ''; });
+    afficherEcran(0); wrapped.focus({ preventScroll: true }); return; }
+  document.querySelectorAll('.fenetre').forEach((f) => f.classList.toggle('ouverte', f.dataset.vue === 'wrapped' && memoire.vu()));
+  if ($(vue).matches('.galerie')) remplirGalerie($(vue));
+  const depuis = avant?.startsWith('voyage-') && vue === 'souvenirs' && document.querySelector(`.arret:not([hidden]) .voir[data-vue="${avant}"]`);
+  if (depuis) { scrollTo(0, 0); depuis.closest('.arret').scrollIntoView({ block: 'nearest' }); depuis.focus({ preventScroll: true }); return; }
+  scrollTo(0, 0);
+  $(vue).querySelector('h1').focus({ preventScroll: true });
+}
+
+/* Nos souvenirs : un globe vu par la fenetre, un avion en papier va d'un voyage au suivant */
+function preparerGlobe(racine) {
+  const album = racine.querySelector('.album'), toile = album.querySelector('canvas'), c = toile.getContext('2d');
+  const { lieux, tailles, points } = JSON.parse(album.querySelector('.carte').textContent);
+  const arrets = [...album.querySelectorAll('.arret')], depart = album.querySelector('.depart'), route = album.querySelector('.route');
+  const pastilles = [...album.querySelectorAll('.lieux button')], partir = depart.querySelector('button');
+  // La chasse au tresor apparait (ici et dans la maison) quand les voyages ont tous ete visites
+  let visites = new Set();
+  try { visites = new Set(JSON.parse(localStorage.getItem('voyages') ?? '[]')); } catch {}
+  const montrerChasse = () => { racine.querySelector('.fenetre[data-vue="chasse"]').hidden = depart.querySelector('.suite-chasse').hidden = lieux.some((_, i) => !visites.has(i)); };
+  const visite = (i) => { visites.add(i); try { localStorage.setItem('voyages', JSON.stringify([...visites])); } catch {} montrerChasse(); };
+  depart.querySelector('.suite-chasse button').addEventListener('click', () => aller('chasse'));
+  montrerChasse();
+  const RAD = Math.PI / 180, ENSEMBLE = { lon: -24, lat: 40, zoom: 1 };
+  const vecteur = (lon, lat) => [Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD), Math.cos(lat * RAD) * Math.cos(lon * RAD)];
+  const brut = new Int16Array(Uint8Array.from(atob(points), (x) => x.charCodeAt(0)).buffer), terre = new Float32Array(brut.length / 2 * 3);
+  for (let i = 0; i < brut.length / 2; i++) terre.set(vecteur(brut[2 * i] / 32767 * 180, brut[2 * i + 1] / 32767 * 180), 3 * i);
+  lieux.forEach((l) => { l.v = vecteur(l.lon, l.lat); });
+  const angle = (a, b) => Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
+  // Point a la fraction t du plus court chemin entre a et b
+  const chemin = (a, b, t) => { const d = angle(a, b); if (d < 1e-6) return a; const x = Math.sin((1 - t) * d) / Math.sin(d), y = Math.sin(t * d) / Math.sin(d); return a.map((n, i) => n * x + b[i] * y); };
+  const versCamera = (v, zoom) => ({ lon: Math.atan2(v[0], v[2]) / RAD, lat: Math.asin(Math.max(-1, Math.min(1, v[1]))) / RAD, zoom });
+
+  let L = 0, H = 0, camera = { ...ENSEMBLE }, ici = -1, trajet = 0, vol = null, flane = true, debutFlane = 0, demande = 0, prise = null;
+  let R, sa, ca, sb, cb;
+  const viser = () => { R = Math.min(L, H) * .43 * camera.zoom; sa = Math.sin(camera.lon * RAD); ca = Math.cos(camera.lon * RAD); sb = Math.sin(camera.lat * RAD); cb = Math.cos(camera.lat * RAD); };
+  const projeter = (v, haut = 1) => { const x = v[0] * ca - v[2] * sa, z = v[0] * sa + v[2] * ca, y = v[1] * cb - z * sb; return [L / 2 + R * x * haut, H / 2 - R * y * haut, v[1] * sb + z * cb]; };
+
+  function dessinerTerres() {
+    c.beginPath();
+    let k = 0;
+    for (const n of tailles) {
+      const fin = k + n; let visible = false, debut = true;
+      for (let i = k; i < fin && !visible; i++) visible = terre[3 * i + 1] * sb + (terre[3 * i] * sa + terre[3 * i + 2] * ca) * cb > 0;
+      if (visible) for (let i = k; i < fin; i++) {
+        const X = terre[3 * i], Y = terre[3 * i + 1], Z = terre[3 * i + 2], z = X * sa + Z * ca;
+        let x = X * ca - Z * sa, y = Y * cb - z * sb;
+        // Derriere l'horizon : le point est ramene sur le bord du globe
+        if (Y * sb + z * cb < 0) { const f = 1 / Math.hypot(x, y); x *= f; y *= f; }
+        if (debut) { c.moveTo(L / 2 + R * x, H / 2 - R * y); debut = false; } else c.lineTo(L / 2 + R * x, H / 2 - R * y);
+      }
+      if (visible) c.closePath();
+      k = fin;
+    }
+    c.fillStyle = '#fff0d6'; c.fill();
+    c.strokeStyle = '#5d8272'; c.lineWidth = 1; c.lineJoin = 'round'; c.stroke();
+  }
+
+  // Le vol s'eleve au-dessus du sol au milieu du trajet
+  const enVol = (a, b, t) => projeter(chemin(a, b, t), 1 + angle(a, b) * .14 * Math.sin(Math.PI * t));
+  function dessinerRoute() {
+    c.strokeStyle = '#bf5f47'; c.lineWidth = 3; c.lineCap = 'round';
+    for (let i = 0; i < Math.ceil(trajet); i++) {
+      const a = lieux[i].v, b = lieux[i + 1].v, jusque = Math.min(1, trajet - i), pas = 48;
+      let leve = true;
+      c.beginPath();
+      for (let n = 0; n <= pas; n++) {
+        const [x, y, z] = enVol(a, b, n / pas * jusque);
+        if (z < 0 && Math.hypot(x - L / 2, y - H / 2) < R) { leve = true; continue; }
+        if (leve) c.moveTo(x, y); else c.lineTo(x, y);
+        leve = false;
+      }
+      c.stroke();
+    }
+    if (!vol?.avion) return;
+    const i = Math.min(lieux.length - 2, Math.floor(trajet)), t = trajet - i, [x, y] = enVol(lieux[i].v, lieux[i + 1].v, t);
+    const [x0, y0] = enVol(lieux[i].v, lieux[i + 1].v, Math.max(0, t - .02)), [x1, y1] = enVol(lieux[i].v, lieux[i + 1].v, Math.min(1, t + .02));
+    c.save(); c.translate(x, y); c.rotate(Math.atan2(y1 - y0, x1 - x0));
+    const forme = (couleur, ...p) => { c.beginPath(); p.forEach(([a, b]) => c.lineTo(a, b)); c.closePath(); c.fillStyle = couleur; c.fill(); };
+    c.shadowColor = '#1a254766'; c.shadowBlur = 8; c.shadowOffsetY = 6;
+    forme('#f6f8fd', [20, 0], [-14, -13], [-7, 0], [-14, 13]);
+    c.shadowColor = 'transparent';
+    forme('#c9d3ea', [20, 0], [-7, 0], [-14, 13]); forme('#8fa5e0', [20, 0], [-7, 0], [-10, 4]);
+    c.restore();
+  }
+
+  function dessinerLieux() {
+    const pris = [], but = vol ? vol.vers : ici;
+    const ordre = lieux.map((_, i) => i).sort((a, b) => (b === but) - (a === but) || a - b);
+    const vus = ordre.map((i) => ({ i, p: projeter(lieux[i].v) })).filter(({ p }) => p[2] > .12);
+    for (const { i, p } of vus) {
+      c.beginPath(); c.arc(p[0], p[1], i === but ? 8 : 6, 0, 7); c.fillStyle = i === but ? '#f2bd55' : '#1c3a8c'; c.fill();
+      c.lineWidth = 2.5; c.strokeStyle = '#f6f8fd'; c.stroke();
+    }
+    // Plaques emaillees : jamais deux l'une sur l'autre
+    c.font = '16px "Abril Fatface", Georgia, serif'; c.textBaseline = 'middle'; c.textAlign = 'center';
+    for (const { i, p } of vus) {
+      const l = c.measureText(lieux[i].nom).width + 20, h = 28;
+      const place = [[p[0] - l / 2, p[1] - h - 13], [p[0] - l / 2, p[1] + 13], [p[0] + 14, p[1] - h / 2], [p[0] - l - 14, p[1] - h / 2]].find(([x, y]) =>
+        x > 4 && y > 4 && x + l < L - 4 && y + h < H - 4 && !pris.some((q) => x < q[0] + q[2] + 4 && q[0] < x + l + 4 && y < q[1] + q[3] + 4 && q[1] < y + h + 4)
+        && !vus.some((v) => v.i !== i && v.p[0] > x - 8 && v.p[0] < x + l + 8 && v.p[1] > y - 8 && v.p[1] < y + h + 8));
+      if (!place) continue;
+      const [x, y] = place; pris.push([x, y, l, h]);
+      c.fillStyle = '#1c3a8c'; c.beginPath(); c.roundRect(x, y, l, h, 6); c.fill();
+      c.strokeStyle = '#f6f8fd'; c.lineWidth = 1.25; c.beginPath(); c.roundRect(x + 2.5, y + 2.5, l - 5, h - 5, 4); c.stroke();
+      c.fillStyle = '#f6f8fd'; c.fillText(lieux[i].nom, x + l / 2, y + h / 2 + 1);
+    }
+  }
+
+  function dessiner() {
+    viser();
+    const ciel = c.createLinearGradient(0, 0, 0, H);
+    ciel.addColorStop(0, '#0e1f52'); ciel.addColorStop(.6, '#3a4f9e'); ciel.addColorStop(1, '#f3a08d');
+    c.fillStyle = ciel; c.fillRect(0, 0, L, H);
+    c.fillStyle = '#f6f8fd';
+    for (let i = 1; i < 46; i++) { c.globalAlpha = .35 + (i * 37 % 60) / 100; c.beginPath(); c.arc(i * 127.3 % L, (i * 71.9 % H) * .75, i % 7 ? .8 : 1.5, 0, 7); c.fill(); }
+    c.globalAlpha = 1;
+    const mer = c.createRadialGradient(L / 2 - R * .35, H / 2 - R * .4, R * .1, L / 2, H / 2, R);
+    mer.addColorStop(0, '#b4cfc2'); mer.addColorStop(1, '#8db3a2');
+    c.beginPath(); c.arc(L / 2, H / 2, R, 0, 7); c.fillStyle = mer; c.fill();
+    dessinerTerres();
+    const ombre = c.createRadialGradient(L / 2 - R * .25, H / 2 - R * .3, R * .5, L / 2, H / 2, R);
+    ombre.addColorStop(0, '#1a254700'); ombre.addColorStop(1, '#1a254780');
+    c.beginPath(); c.arc(L / 2, H / 2, R, 0, 7); c.fillStyle = ombre; c.fill();
+    dessinerRoute(); dessinerLieux();
+  }
+
+  function image(t) {
+    demande = 0;
+    if (!toile.offsetParent) return;
+    if (vol) {
+      vol.debut ??= t;
+      const x = Math.min(1, (t - vol.debut) / vol.duree), p = x < .5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2;
+      camera = versCamera(chemin(vol.a, vol.b, p), Math.exp(Math.log(vol.za) + (Math.log(vol.zb) - Math.log(vol.za)) * p - vol.recul * Math.sin(Math.PI * p)));
+      if (vol.avion) trajet = vol.vers - 1 + p;
+      if (x === 1) { const fini = vol.fini; vol = null; fini(); }
+    } else if (flane) {
+      debutFlane ||= t;
+      camera.lon = ENSEMBLE.lon + 32 * Math.sin((t - debutFlane) / 7000);
+    }
+    dessiner();
+    if (vol || flane) redessiner();
+  }
+  function redessiner() { demande ||= requestAnimationFrame(image); }
+
+  function voler(b, zoom, options) {
+    const a = vecteur(camera.lon, camera.lat), d = angle(a, b), za = camera.zoom;
+    // Assez de recul pour voir le depart et l'arrivee en meme temps
+    const milieu = Math.max(.95, Math.min(za, zoom, .7 * L / 2 / (Math.min(L, H) * .43 * Math.sin(Math.max(d, .001) / 2))));
+    flane = false;
+    vol = { a, b, za, zb: zoom, recul: Math.max(0, (Math.log(za) + Math.log(zoom)) / 2 - Math.log(milieu)), duree: calme ? 1 : 1900 + d * 2200, ...options };
+    redessiner();
+  }
+  function afficher(focus) {
+    arrets.forEach((el, i) => { el.hidden = vol || i !== ici; el.classList.remove('ouverte'); });
+    depart.hidden = vol || ici >= 0;
+    route.textContent = vol ? (vol.vers >= 0 ? `En route pour ${lieux[vol.vers].vers}` : '') : '';
+    pastilles.forEach((b, i) => { if (i === (vol ? vol.vers : ici)) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    if (vol || !focus) return;
+    const el = ici < 0 ? partir : arrets[ici].querySelector('h2');
+    el.focus({ preventScroll: true });
+    if (ici >= 0) { void arrets[ici].offsetWidth; arrets[ici].classList.add('ouverte'); }
+  }
+  function visiter(i) {
+    if (vol?.vers === i || (!vol && i === ici)) return;
+    const avion = !vol && ici >= 0 && i === ici + 1;
+    trajet = avion ? ici : i;
+    voler(lieux[i].v, lieux[i].zoom, { vers: i, avion, fini() { ici = i; trajet = i; visite(i); afficher(true); } });
+    afficher();
+  }
+  function ensemble() {
+    trajet = lieux.length - 1; partir.textContent = 'Refaire le voyage';
+    voler(vecteur(ENSEMBLE.lon, ENSEMBLE.lat), ENSEMBLE.zoom, { vers: -1, fini() { ici = -1; flane = !calme; debutFlane = 0; afficher(true); } });
+    afficher();
+  }
+
+  partir.addEventListener('click', () => visiter(0));
+  pastilles.forEach((b, i) => b.addEventListener('click', () => visiter(i)));
+  arrets.forEach((el, i) => {
+    el.querySelector('.voir').addEventListener('click', (e) => aller(e.currentTarget.dataset.vue));
+    el.querySelector('.suite').addEventListener('click', () => (i < lieux.length - 1 ? visiter(i + 1) : ensemble()));
+  });
+  // Tourner le globe au doigt, ou toucher un lieu
+  toile.addEventListener('pointerdown', (e) => { if (!vol) { prise = { x: e.clientX, y: e.clientY, lon: camera.lon, lat: camera.lat, bouge: false }; toile.setPointerCapture(e.pointerId); } });
+  toile.addEventListener('pointermove', (e) => {
+    if (!prise) return;
+    const dx = e.clientX - prise.x, dy = e.clientY - prise.y;
+    if (!prise.bouge && Math.hypot(dx, dy) < 8) return;
+    prise.bouge = true; flane = false;
+    camera.lon = prise.lon - dx / R / RAD / Math.cos(prise.lat * RAD); camera.lat = Math.max(-65, Math.min(75, prise.lat + dy / R / RAD));
+    redessiner();
+  });
+  toile.addEventListener('pointercancel', () => { prise = null; });
+  toile.addEventListener('pointerup', (e) => {
+    const tape = prise && !prise.bouge; prise = null;
+    if (!tape) return;
+    const cadre = toile.getBoundingClientRect(), x = e.clientX - cadre.left, y = e.clientY - cadre.top;
+    const [proche] = lieux.map((l, i) => { const p = projeter(l.v); return { i, d: p[2] > 0 ? Math.hypot(p[0] - x, p[1] - y) : Infinity }; }).sort((a, b) => a.d - b.d);
+    if (proche.d < 30) visiter(proche.i);
+  });
+  // Se declenche aussi quand la page redevient visible
+  new ResizeObserver(() => {
+    if (!toile.offsetParent) return;
+    const ppp = Math.min(devicePixelRatio || 1, 2.5);
+    L = toile.clientWidth; H = toile.clientHeight; toile.width = L * ppp; toile.height = H * ppp; c.setTransform(ppp, 0, 0, ppp, 0, 0);
+    if (calme) flane = false;
+    redessiner();
+  }).observe(toile);
+  document.fonts.load('16px "Abril Fatface"').then(redessiner, () => {});
+}
+
+async function remplirGalerie(galerie) {
+  if (galerie.querySelector('.planche')) return;
+  galerie.querySelectorAll('.attente, .encore').forEach((el) => el.remove());
+  const attente = document.createElement('p');
+  attente.className = 'attente'; attente.setAttribute('role', 'status'); attente.textContent = 'Les photos arrivent...';
+  galerie.append(attente);
+  try {
+    const r = await fetch(galerie.dataset.fichier + '?v=my0tvxqy');
+    if (!r.ok) throw new Error('galerie');
+    const tout = new Uint8Array(await r.arrayBuffer());
+    const clair = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: tout.subarray(0, 12) }, cleOuverte, tout.subarray(12));
+    const tete = new DataView(clair).getUint32(0), tailles = JSON.parse(new TextDecoder().decode(clair.slice(4, 4 + tete)));
+    const planche = document.createElement('div'); planche.className = 'planche';
+    let debut = 4 + tete;
+    tailles.forEach(({ t, l, c }, n) => {
+      const cadre = document.createElement('span'), img = document.createElement('img');
+      cadre.className = 'cadre'; img.alt = `${galerie.dataset.nom}, photo ${n + 1} sur ${tailles.length}`; img.decoding = 'async';
+      img.src = URL.createObjectURL(new Blob([clair.slice(debut, debut += t)], { type: 'image/jpeg' }));
+      const vue = document.createElement('figure'); cadre.append(img); vue.append(cadre);
+      if (l) { const mot = document.createElement('figcaption'); mot.textContent = l; vue.append(mot); }
+      if (c !== undefined) vue.dataset.cachette = c;
+      planche.append(vue);
+    });
+    if (galerie.querySelector('.planche')) return;
+    attente.remove(); galerie.append(planche); majChasse();
+  } catch {
+    attente.textContent = "Les photos n'ont pas pu se charger. Vérifie ta connexion.";
+    const encore = document.createElement('button');
+    encore.type = 'button'; encore.className = 'retour encore'; encore.textContent = 'Réessayer';
+    encore.addEventListener('click', () => remplirGalerie(galerie));
+    galerie.append(encore);
+  }
+}
+
+/* Nos bons : l'etat est garde sur le telephone, le message WhatsApp previent l'autre */
+function preparerBons(racine) {
+  let utilises = {};
+  try { utilises = JSON.parse(localStorage.getItem('bons') ?? '{}'); } catch {}
+  const garder = () => { try { localStorage.setItem('bons', JSON.stringify(utilises)); } catch {} };
+  racine.querySelectorAll('.bon').forEach((bon) => {
+    const id = bon.dataset.bon, nom = bon.querySelector('h2').textContent, phrase = bon.querySelector('p').textContent;
+    const haut = document.createElement('div'), souche = document.createElement('div');
+    haut.className = 'haut'; haut.append(...bon.children);
+    souche.className = 'souche'; bon.append(haut, souche);
+    const element = (balise, texte, action) => {
+      const el = document.createElement(balise);
+      if (balise === 'button') el.type = 'button';
+      el.textContent = texte;
+      if (action) el.addEventListener('click', action);
+      return el;
+    };
+    const dessiner = (focus) => {
+      bon.classList.toggle('utilise', id in utilises);
+      if (id in utilises) {
+        const date = element('span', 'Utilisé le ' + utilises[id]); date.className = 'date';
+        souche.replaceChildren(date, element('button', 'Remettre', () => { delete utilises[id]; garder(); dessiner(true); }));
+      } else souche.replaceChildren(element('button', 'Utiliser ce bon', demander));
+      if (focus) souche.querySelector('button').focus();
+    };
+    const demander = async () => {
+      const date = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+      const signature = `Demandé par ${racine.querySelector('.bons').dataset.porteur} le ${date}`;
+      const marquer = () => { utilises[id] = date; garder(); dessiner(true); };
+      const pasEncore = element('button', 'Pas encore', () => dessiner(true));
+      let envoyer;
+      // L'image est preparee avant l'appui : le partage doit partir aussitot
+      const image = await imageDuBon(bon, nom, phrase, signature).catch(() => null);
+      if (image && navigator.canShare?.({ files: [image] })) {
+        envoyer = element('button', 'Envoyer le bon', async () => {
+          try { await navigator.share({ files: [image] }); marquer(); } catch {} // envoi annule : le bon reste valable
+        });
+      } else {
+        envoyer = element('a', 'Envoyer le bon', () => setTimeout(marquer, 300));
+        envoyer.href = 'https://wa.me/?text=' + encodeURIComponent(`🎟️ *${/^Une? /.test(nom) ? 'BON POUR' : 'BON SPÉCIAL'} : ${nom.toUpperCase()}*\n_${phrase}_\n- - - - - - - - - - - - - - -\n${signature}`);
+        envoyer.target = '_blank'; envoyer.rel = 'noopener';
+      }
+      envoyer.classList.add('envoyer');
+      souche.replaceChildren(envoyer, pasEncore);
+      envoyer.focus();
+    };
+    dessiner();
+  });
+}
+
+// Dessine le ticket en image, aux couleurs du bon
+async function imageDuBon(bon, nom, phrase, signature) {
+  await Promise.all([document.fonts.load('100px "Abril Fatface"'), document.fonts.load('600 40px Figtree')]).catch(() => {});
+  const L = 1080, H = 760, m = 60, coupe = 545, style = getComputedStyle(bon), racine = getComputedStyle(document.documentElement);
+  const chiffres = racine.getPropertyValue('--chiffres'), texte = racine.getPropertyValue('--texte');
+  const toile = document.createElement('canvas'); toile.width = L; toile.height = H;
+  const c = toile.getContext('2d'), fond = c.createLinearGradient(0, 0, 0, H);
+  fond.addColorStop(0, '#f3a08d'); fond.addColorStop(1, '#fbe0b4');
+  c.fillStyle = fond; c.fillRect(0, 0, L, H);
+  // Ticket avec ses deux encoches
+  const r = 28, e = 32, d = L - m, b = H - m;
+  c.beginPath();
+  c.moveTo(m + r, m); c.arcTo(d, m, d, m + r, r); c.lineTo(d, coupe - e); c.arc(d, coupe, e, -Math.PI / 2, Math.PI / 2, true);
+  c.lineTo(d, b - r); c.arcTo(d, b, d - r, b, r); c.lineTo(m + r, b); c.arcTo(m, b, m, b - r, r);
+  c.lineTo(m, coupe + e); c.arc(m, coupe, e, Math.PI / 2, -Math.PI / 2, true); c.lineTo(m, m + r); c.arcTo(m, m, m + r, m, r);
+  c.fillStyle = style.backgroundColor; c.fill();
+  c.fillStyle = c.strokeStyle = style.color;
+  const x = m + 70, large = d - 70 - x;
+  const lignes = (t) => t.split(' ').reduce((l, mot) => { const essai = l.at(-1) ? l.at(-1) + ' ' + mot : mot; if (c.measureText(essai).width > large && l.at(-1)) l.push(mot); else l[l.length - 1] = essai; return l; }, ['']);
+  c.font = `600 44px ${texte}`; c.fillText(/^Une? /.test(nom) ? 'Bon pour' : 'Bon spécial', x, 170);
+  let taille = 134;
+  do { c.font = `${taille}px ${chiffres}`; taille -= 4; } while (c.measureText(nom).width > large && taille > 60);
+  c.fillText(nom, x, 325);
+  c.font = `400 44px ${texte}`; lignes(phrase).forEach((l, n) => c.fillText(l, x, 410 + n * 58));
+  c.lineWidth = 5; c.setLineDash([16, 14]); c.beginPath(); c.moveTo(m + e + 20, coupe); c.lineTo(d - e - 20, coupe); c.stroke();
+  c.font = `600 40px ${texte}`; c.fillText(signature, x, 637);
+  const blob = await new Promise((ok) => toile.toBlob(ok, 'image/png'));
+  return new File([blob], `bon-${bon.dataset.bon}.png`, { type: 'image/png' });
+}
+
+/* La capsule temporelle : le mot est chiffre sur le telephone, puis envoye pour etre ajoute au site.
+   La date vient du serveur, pour que changer l'heure du telephone ne l'ouvre pas */
+let maintenant = async () => { try { const d = new Date((await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' })).headers.get('date') ?? NaN); return isNaN(d) ? new Date() : d; } catch { return new Date(); } };
+function preparerCapsule(racine) {
+  const piece = racine.querySelector('#capsule'), scelles = JSON.parse(piece.querySelector('.scelles').textContent);
+  const [a, m, j] = piece.dataset.date.split('-').map(Number), jourJ = new Date(a, m - 1, j), quand = '1er\u00a0janvier\u00a02028';
+  const lire = (k) => { try { return localStorage.getItem(k) ?? ''; } catch { return ''; } };
+  const ecrire = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); return true; } catch { return false; } };
+  const element = (balise, texte, classe, action) => {
+    const el = document.createElement(balise);
+    if (balise === 'button') el.type = 'button';
+    if (texte) el.textContent = texte;
+    if (classe) el.className = classe;
+    if (action) el.addEventListener('click', action);
+    return el;
+  };
+  const plis = [...piece.querySelectorAll('.pli')], fenetre = racine.querySelector('.fenetre[data-vue="capsule"]');
+  const etat = element('span', '', 'etat'); fenetre.append(etat);
+  let ouverte = false;
+  const annoncer = () => { etat.textContent = ouverte ? 'Elle est ouverte !' : plis.every((p) => scelles[p.dataset.qui] || lire('capsule-' + p.dataset.qui)) ? `Scellée jusqu'au ${quand}` : ''; etat.hidden = !etat.textContent; };
+
+  const chiffrer = async (texte) => {
+    const iv = crypto.getRandomValues(new Uint8Array(12)), corps = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, cleOuverte, new TextEncoder().encode(texte)));
+    let s = ''; for (const o of [...iv, ...corps]) s += String.fromCharCode(o);
+    return btoa(s);
+  };
+  const dechiffrerMot = async (s) => {
+    const o = Uint8Array.from(atob(s), (x) => x.charCodeAt(0));
+    return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: o.subarray(0, 12) }, cleOuverte, o.subarray(12)));
+  };
+
+  const dessiner = async (pli, focus, neuf) => {
+    const { qui, nom } = pli.dataset, dansSite = scelles[qui], capsule = dansSite || lire('capsule-' + qui), titre = element('h2', nom);
+    pli.classList.toggle('neuf', !!neuf);
+    titre.tabIndex = -1; titre.style.outline = 'none';
+    if (!capsule) {
+      const brouillon = lire('capsule-brouillon-' + qui);
+      pli.replaceChildren(titre, element('p', ouverte ? "Pas de mot dans cette enveloppe." : brouillon ? 'Un mot est commencé.' : "L'enveloppe est vide."));
+      if (!ouverte) pli.append(element('button', brouillon ? 'Continuer mon mot' : 'Écrire mon mot', '', () => rediger(pli)));
+    } else if (ouverte) {
+      const mot = element('p', '', 'mot-ouvert');
+      mot.textContent = await dechiffrerMot(capsule).catch(() => "Ce mot n'a pas pu s'ouvrir.");
+      pli.replaceChildren(titre, mot);
+    } else {
+      const jours = Math.ceil((jourJ - Date.now()) / 864e5);
+      pli.replaceChildren(element('span', nom[0], 'cire'), titre, element('p', `Scellée. Encore ${jours.toLocaleString('fr-FR')} jours.`));
+      if (!dansSite) {
+        const message = `Capsule de ${nom}, à garder jusqu'au ${quand}.\nCAPSULE-${qui.toUpperCase()}:${capsule}`;
+        const aide = element('p', pli.dataset.aide);
+        const envoyer = element('button', pli.dataset.bouton, '', async () => {
+          if ('partage' in pli.dataset) {
+            if (navigator.share) { try { await navigator.share({ text: message }); } catch {} } else open('https://wa.me/?text=' + encodeURIComponent(message), '_blank', 'noopener');
+            return;
+          }
+          try { await navigator.clipboard.writeText(message); envoyer.textContent = 'Capsule copiée'; } catch { envoyer.textContent = "La copie n'a pas marché"; }
+        });
+        pli.append(aide, envoyer);
+      }
+    }
+    annoncer();
+    if (focus) titre.focus({ preventScroll: true });
+  };
+
+  const rediger = (pli) => {
+    const { qui, nom } = pli.dataset, cle = 'capsule-brouillon-' + qui;
+    const label = element('label', `Le mot de ${nom}`), zone = element('textarea'), aide = element('p', '');
+    zone.id = 'zone-' + qui; label.htmlFor = zone.id; zone.maxLength = 3000; zone.value = lire(cle); aide.setAttribute('role', 'status');
+    zone.placeholder = "Ce que tu espères, ce que tu paries, où on en sera...";
+    zone.addEventListener('input', () => { ecrire(cle, zone.value); aide.textContent = zone.value.length > 2800 ? `Encore ${3000 - zone.value.length} caractères` : ''; });
+    const sceller = element('button', 'Sceller', '', () => {
+      if (!zone.value.trim()) { aide.textContent = "Écris quelque chose avant de sceller."; zone.focus(); return; }
+      const oui = element('button', 'Sceller pour de bon', '', async () => {
+        oui.disabled = true;
+        const capsule = await chiffrer(zone.value.trim());
+        // Le brouillon n'est efface que si la capsule est bien gardee
+        if (!ecrire('capsule-' + qui, capsule)) { oui.disabled = false; question.textContent = "Ce navigateur ne garde rien en mémoire. Ouvre le lien hors navigation privée."; return; }
+        ecrire(cle, ''); dessiner(pli, true, true);
+      });
+      const question = element('p', `Une fois scellé, tu ne pourras plus le relire ni le changer avant le ${quand}.`);
+      question.setAttribute('role', 'status');
+      pli.replaceChildren(element('h2', 'On scelle ?'), question, oui, element('button', 'Relire encore', 'discret', () => rediger(pli)));
+      oui.focus({ preventScroll: true });
+    });
+    pli.replaceChildren(label, zone, aide, sceller, element('button', 'Plus tard', 'discret', () => dessiner(pli, true)));
+    zone.focus({ preventScroll: true });
+  };
+
+  const tout = () => plis.forEach((p) => dessiner(p));
+  tout();
+  const verifier = async () => { if (!ouverte && await maintenant() >= jourJ) { ouverte = true; piece.querySelector('.intro').textContent = "Bonne année ! Voilà ce qu'on s'était écrit."; tout(); } };
+  verifier();
+  fenetre.addEventListener('click', verifier);
+}
+
+/* La chasse au tresor : l'avancee est gardee sur le telephone */
+let majChasse = () => {};
+function preparerChasse(racine) {
+  const piece = racine.querySelector('#chasse'), q = (s) => piece.querySelector(s);
+  const { mot, indices } = JSON.parse(q('.plan').textContent), cases = [...q('.mot').children], fin = indices.length;
+  // n : lettres trouvees ; enCours : la bande est affichee ; aide : la ville est donnee ; lu : la lettre est ouverte
+  let etat = { n: 0, enCours: false, aide: false, lu: false };
+  try { etat = { ...etat, ...JSON.parse(localStorage.getItem('chasse') ?? '{}') }; } catch {}
+  const garder = () => { try { localStorage.setItem('chasse', JSON.stringify(etat)); } catch {} };
+  const bande = document.createElement('aside');
+  bande.className = 'bande'; bande.setAttribute('aria-label', 'La chasse au trésor'); bande.hidden = true;
+  bande.innerHTML = '<p class="dit" role="status"></p><p class="texte"></p><div class="outils"><button type="button" class="aider">Aide</button><button type="button" class="pause">Pause</button></div>';
+  racine.append(bande);
+  const b = (s) => bande.querySelector(s);
+  const dansLesPhotos = () => vueActuelle === 'souvenirs' || !!vueActuelle?.startsWith('voyage-');
+  const REGLE = 'Quand tu penses avoir trouvé, appuie 3 fois sur la photo.';
+  let dit = '', appuis = 0, visee = null, dernier = 0, oubli = 0, repos = 0;
+
+  const maj = () => {
+    const { n } = etat, fini = n === fin, visible = etat.enCours && dansLesPhotos();
+    if (!dansLesPhotos()) dit = '';
+    const trouvees = indices.slice(0, n).map((x) => x.place);
+    cases.forEach((c, i) => { c.textContent = trouvees.includes(i) ? mot[i] : ''; });
+    q('.mot').setAttribute('aria-label', fini ? mot : `Lettres trouvées : ${n} sur ${fin}`);
+    q('.rang').textContent = fini ? `Tu as trouvé les ${fin} lettres` : n || etat.enCours ? `Indice ${n + 1} sur ${fin}` : `${fin} photos cachent une lettre`;
+    q('.carnet h2').textContent = fini ? (etat.lu ? 'Cette lettre est pour toi.' : 'Bravo ma star ! Tu peux ouvrir les volets.') : n || etat.enCours ? indices[n].indice : 'Suis mes indices, trouve les bonnes photos et ouvre les volets.';
+    q('.carnet .aide').textContent = fini ? '' : etat.aide ? indices[n].aide : n ? '' : REGLE;
+    q('.chercher').textContent = fini ? 'Ouvrir les volets' : n || etat.enCours ? 'Chercher dans nos photos' : 'Commencer la chasse';
+    q('.chercher').hidden = fini && etat.lu;
+    q('.coup').hidden = fini || etat.aide || !(n || etat.enCours);
+    q('.tresor').classList.toggle('ouverte', fini && etat.lu);
+    q('.lettre').hidden = q('.refaire').hidden = !(fini && etat.lu);
+    bande.hidden = !visible;
+    racine.classList.toggle('en-chasse', visible);
+    b('.dit').textContent = dit || (n ? '' : REGLE);
+    b('.texte').textContent = fini ? `Tu as les ${fin} lettres.` : indices[n].indice + (etat.aide ? ' ' + indices[n].aide : '');
+    b('.aider').textContent = fini ? 'Voir la surprise' : 'Aide';
+    b('.aider').hidden = !fini && etat.aide;
+    b('.pause').hidden = fini;
+    racine.querySelectorAll('.planche figure').forEach((f) => {
+      const cadre = f.querySelector('.cadre'), i = f.dataset.cachette === undefined ? -1 : +f.dataset.cachette, plaque = cadre.querySelector('.plaque-lettre');
+      if (visible && !fini) { cadre.tabIndex = 0; cadre.setAttribute('role', 'button'); } else { cadre.removeAttribute('tabindex'); cadre.removeAttribute('role'); }
+      if (visible && f.dataset.trouvee) {
+        if (!plaque) { const p = document.createElement('span'); p.className = 'plaque-lettre'; p.textContent = mot[indices[i].place]; cadre.append(p); }
+      } else plaque?.remove();
+    });
+  };
+  majChasse = maj;
+
+  const toucher = (cadre) => {
+    if (!etat.enCours || etat.n === fin) return;
+    const f = cadre.closest('figure');
+    if (f.dataset.trouvee || performance.now() < repos) return;
+    // Trois appuis de suite sur la meme photo, pour ne pas la choisir sans faire expres
+    clearTimeout(oubli);
+    appuis = visee === f && performance.now() - dernier < 2500 ? appuis + 1 : 1; visee = f; dernier = performance.now();
+    if (appuis < 3) {
+      dit = appuis === 1 ? 'Encore 2 fois pour choisir cette photo.' : 'Encore 1 fois.'; maj();
+      oubli = setTimeout(() => { appuis = 0; dit = ''; maj(); }, 2500);
+      return;
+    }
+    appuis = 0; repos = performance.now() + 900;
+    if (+(f.dataset.cachette ?? -1) === etat.n) {
+      f.dataset.trouvee = '1';
+      dit = `Bravo ma star ! Tu gagnes la lettre ${mot[indices[etat.n].place]}.` + (etat.n < fin - 1 ? ' Indice suivant :' : '');
+      etat.n++; etat.aide = false; garder(); maj();
+      return;
+    }
+    dit = 'Raté ma star ! Ce n’est pas cette photo.'; maj();
+    bande.classList.remove('rate'); void bande.offsetWidth; bande.classList.add('rate');
+  };
+  racine.addEventListener('click', (e) => { const c = e.target.closest('.planche .cadre'); if (c) toucher(c); });
+  racine.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.planche .cadre')) { e.preventDefault(); toucher(e.target); } });
+
+  const aider = () => { etat.aide = true; dit = ''; garder(); maj(); };
+  b('.aider').addEventListener('click', () => { if (etat.n === fin) aller('chasse'); else aider(); });
+  b('.pause').addEventListener('click', () => { etat.enCours = false; dit = ''; garder(); maj(); });
+  q('.coup').addEventListener('click', aider);
+  q('.chercher').addEventListener('click', () => {
+    if (etat.n < fin) {
+      const debut = !etat.n && !etat.enCours;
+      etat.enCours = true; garder();
+      // Au debut elle lit l'indice sur la page, ensuite elle part chercher
+      if (debut) maj(); else aller('souvenirs');
+      return;
+    }
+    q('.chercher').hidden = true;
+    q('.tresor').scrollIntoView({ block: 'center', behavior: calme ? 'auto' : 'smooth' });
+    setTimeout(() => q('.tresor').classList.add('ouverte'), calme ? 0 : 500);
+    setTimeout(() => { etat.lu = true; etat.enCours = false; garder(); maj(); q('.lettre').focus({ preventScroll: true }); }, calme ? 50 : 2100);
+  });
+  q('.refaire').addEventListener('click', () => {
+    etat = { n: 0, enCours: false, aide: false, lu: false }; garder();
+    racine.querySelectorAll('[data-trouvee]').forEach((f) => delete f.dataset.trouvee);
+    maj(); scrollTo(0, 0); piece.querySelector('h1').focus({ preventScroll: true });
+  });
+  maj();
+}
+
+/* Wrapped */
+function preparerWrapped() {
+  const bouton = (classe, texte, aria, action) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = classe; b.textContent = texte;
+    if (aria) b.setAttribute('aria-label', aria);
+    b.addEventListener('click', action); return b;
+  };
+  const barre = document.createElement('div');
+  barre.className = 'progres'; barre.innerHTML = '<i></i>'.repeat(ecrans.length);
+  wrapped.prepend(barre,
+    bouton('fermer', 'Fermer', '', () => history.back()),
+    bouton('zone avant', '', 'Écran précédent', () => afficherEcran(numero - 1)),
+    bouton('zone apres', '', 'Écran suivant', () => afficherEcran(numero + 1)));
+  wrapped.querySelector('.entrer').addEventListener('click', () => history.back());
+  wrapped.querySelectorAll('.qcm').forEach((q) => q.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || q.classList.contains('repondu')) return;
+    const bon = [...q.children].find((x) => +q.dataset.valeur >= +x.dataset.min && +q.dataset.valeur <= +(x.dataset.max ?? Infinity));
+    const verdict = q.parentElement.querySelector('.verdict');
+    bon.classList.add('juste'); b.classList.add('choisi'); q.classList.add('repondu');
+    verdict.textContent = b === bon ? verdict.dataset.juste : verdict.dataset.faux;
+    wrapped.querySelector('.apres').hidden = false;
+  }));
+  ecrans.forEach((e) => e.setAttribute('aria-live', 'polite'));
+  addEventListener('keydown', (e) => {
+    if (wrapped.hidden) return;
+    if (e.key === 'ArrowRight') afficherEcran(numero + 1);
+    if (e.key === 'ArrowLeft') afficherEcran(numero - 1);
+    if (e.key === 'Escape') history.back();
+  });
+}
+const enAttente = (n) => !!ecrans[n].querySelector('.qcm:not(.repondu)');
+function afficherEcran(n) {
+  if (n < 0 || n >= ecrans.length) return;
+  // On ne passe pas une question sans y repondre
+  if (n > numero && enAttente(numero)) return;
+  numero = n;
+  ecrans.forEach((e, i) => e.classList.toggle('actuel', i === n));
+  wrapped.querySelectorAll('.progres i').forEach((el, i) => el.classList.toggle('vu', i <= n));
+  const sombre = ecrans[n].matches('.bleu, .nuit');
+  wrapped.classList.toggle('sombre', sombre); wrapped.classList.toggle('clair', !sombre);
+  wrapped.querySelector('.apres').hidden = n === ecrans.length - 1 || enAttente(n);
+  const compte = ecrans[n].querySelector('[data-compte]');
+  if (!compte) return;
+  const depart = performance.now();
+  (function image(t) {
+    if (numero !== n || wrapped.hidden) return;
+    const x = calme ? 1 : Math.min(1, Math.max(0, (t - depart) / 2200)), part = 1 - (1 - x) ** 3;
+    compte.textContent = Math.round(jours * part).toLocaleString('fr-FR');
+    if (x < 1) requestAnimationFrame(image);
+  })(depart);
+}
+afficher();
+</script>
+</body>
+</html>
