@@ -110,12 +110,14 @@ body { font: 400 1.0625rem/1.5 var(--texte); color: var(--encre); background: li
 .carnet .aide { font-weight: 600; }
 .chercher { background: var(--email); color: var(--blanc); }
 .coup, .refaire { margin-top: .6rem; background: var(--blanc); color: var(--email-fonce); }
-.vitre.tresor { width: min(100% - 3.4rem, 19rem); height: auto; aspect-ratio: 4 / 5; margin: 2.2rem auto 2.4rem; }
-.tresor img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* La feuille est dans la fenetre. Volets fermes, la fenetre garde sa taille ; lettre ouverte (.lue), elle s'allonge avec le texte */
+.vitre.tresor { display: grid; grid-template-rows: minmax(0, 1fr); width: min(100% - 2.4rem, 24rem); height: auto; aspect-ratio: 4 / 5; margin: 2.2rem auto 2.8rem; }
 .tresor .volet { transition-duration: 1.4s; }
 .tresor.ouverte .gauche { transform: rotateY(-104deg); }
 .tresor.ouverte .droite { transform: rotateY(104deg); }
-.lettre { margin: 2.75rem 0 1.5rem; padding: 1.75rem 1.4rem; background: var(--blanc); border-radius: 4px; box-shadow: 0 3px 0 #c98468; font-size: 1.15rem; line-height: 1.65; outline: none; overflow-wrap: anywhere; }
+.lettre { position: absolute; inset: 0; overflow: hidden; padding: 1.5rem 1.2rem 1.75rem; background: #fff3e4; font-size: 1.15rem; line-height: 1.65; outline: none; overflow-wrap: anywhere; }
+.vitre.tresor.lue { aspect-ratio: auto; }
+.lue .lettre { position: static; min-height: 22rem; }
 .lettre p { white-space: pre-line; }
 .lettre p + p { margin-top: 1.1em; }
 #chasse button:focus-visible, .bande button:focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; }
@@ -257,7 +259,7 @@ const demo = new URLSearchParams(location.search).has('demo'), essai = new Map()
 const stock = () => demo ? { getItem: (k) => essai.get(k) ?? null, setItem: (k, v) => { essai.set(k, String(v)); }, removeItem: (k) => { essai.delete(k); } } : localStorage;
 const ITERATIONS = 600000;
 let telechargement;
-const chargerCoffre = () => telechargement ??= fetch('coffre.bin?v=my1dlrd3').then((r) => { if (!r.ok) throw new Error('coffre'); return r.arrayBuffer(); }).catch((e) => { telechargement = null; throw e; });
+const chargerCoffre = () => telechargement ??= fetch('coffre.bin?v=my1e9i8j').then((r) => { if (!r.ok) throw new Error('coffre'); return r.arrayBuffer(); }).catch((e) => { telechargement = null; throw e; });
 chargerCoffre().catch(() => {});
 const $ = (id) => document.getElementById(id);
 const plaque = $('plaque'), champ = $('code'), cases = [...document.querySelectorAll('.cases span')];
@@ -709,7 +711,7 @@ async function remplirGalerie(galerie) {
   attente.className = 'attente'; attente.setAttribute('role', 'status'); attente.textContent = 'Les photos arrivent...';
   galerie.append(attente);
   try {
-    const r = await fetch(galerie.dataset.fichier + '?v=my1dlrd3');
+    const r = await fetch(galerie.dataset.fichier + '?v=my1e9i8j');
     if (!r.ok) throw new Error('galerie');
     const tout = new Uint8Array(await r.arrayBuffer());
     const clair = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: tout.subarray(0, 12) }, cleOuverte, tout.subarray(12));
@@ -940,7 +942,7 @@ function preparerChasse(racine) {
     q('.chercher').textContent = fini ? 'Ouvrir les volets' : n || etat.enCours ? 'Chercher dans nos photos' : 'Commencer la chasse';
     q('.chercher').hidden = fini && etat.lu;
     q('.coup').hidden = fini || etat.aide || !(n || etat.enCours);
-    q('.tresor').classList.toggle('ouverte', fini && etat.lu);
+    for (const etape of ['ouverte', 'lue']) q('.tresor').classList.toggle(etape, fini && etat.lu);
     q('.lettre').hidden = q('.refaire').hidden = !(fini && etat.lu);
     bande.hidden = !visible;
     racine.classList.toggle('en-chasse', visible);
@@ -958,6 +960,8 @@ function preparerChasse(racine) {
     });
   };
   majChasse = maj;
+  // Plus la fenetre est haute, plus on la regarde de loin : sinon les volets ouverts debordent sur le texte autour
+  new ResizeObserver(() => { q('.tresor').style.perspective = Math.max(700, q('.tresor').offsetHeight * 1.8) + 'px'; }).observe(q('.tresor'));
 
   const toucher = (cadre) => {
     if (!etat.enCours || etat.n === fin) return;
@@ -998,8 +1002,13 @@ function preparerChasse(racine) {
     }
     q('.chercher').hidden = true;
     q('.tresor').scrollIntoView({ block: 'center', behavior: calme ? 'auto' : 'smooth' });
-    setTimeout(() => q('.tresor').classList.add('ouverte'), calme ? 0 : 500);
-    setTimeout(() => { etat.lu = true; etat.enCours = false; garder(); maj(); q('.lettre').focus({ preventScroll: true }); }, calme ? 50 : 2100);
+    setTimeout(() => { q('.lettre').hidden = false; q('.tresor').classList.add('ouverte'); }, calme ? 0 : 500);
+    setTimeout(() => {
+      const avant = q('.tresor').offsetHeight;
+      etat.lu = true; etat.enCours = false; garder(); maj(); q('.lettre').focus({ preventScroll: true });
+      const apres = q('.tresor').offsetHeight;
+      if (!calme && apres !== avant) q('.tresor').animate([{ height: avant + 'px' }, { height: apres + 'px' }], { duration: 900, easing: 'cubic-bezier(.3,.7,.2,1)' });
+    }, calme ? 50 : 2100);
   });
   q('.refaire').addEventListener('click', () => {
     etat = { n: 0, enCours: false, aide: false, lu: false }; garder();
