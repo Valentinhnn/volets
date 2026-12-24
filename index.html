@@ -27,6 +27,8 @@ body { font: 400 1.0625rem/1.5 var(--texte); color: var(--encre); background: li
 .numero { width: fit-content; min-width: 9rem; margin: 1.75rem auto 2.25rem; padding: .7rem 1.4rem .8rem; text-align: center; color: var(--blanc); background: var(--email); border-radius: 12px; box-shadow: inset 0 0 0 4px var(--email), inset 0 0 0 6px var(--blanc), 0 3px 0 #a8644d; }
 .numero h1 { font: 400 1.25rem/1.2 var(--chiffres); }
 .numero strong { display: block; font: 400 3.25rem/1.05 var(--chiffres); }
+.demo { max-width: 20rem; margin: -.75rem auto 2rem; text-align: center; }
+.demo button { margin-top: .6rem; background: var(--blanc); color: var(--email-fonce); }
 .fenetres { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 2.25rem 2rem; max-width: 44rem; margin: auto; }
 .fenetre { display: block; align-self: start; width: 100%; padding: 0; background: none; color: var(--encre); border-radius: 6px; }
 .fenetre:focus-visible { outline-color: var(--email); }
@@ -250,9 +252,12 @@ button:focus-visible { outline: 3px solid var(--ciel); outline-offset: 3px; }
 </div>
 
 <script>
+// Mode demo (?demo avant le #) : tout est garde dans la page seulement, recharger remet a zero
+const demo = new URLSearchParams(location.search).has('demo'), essai = new Map();
+const stock = () => demo ? { getItem: (k) => essai.get(k) ?? null, setItem: (k, v) => { essai.set(k, String(v)); }, removeItem: (k) => { essai.delete(k); } } : localStorage;
 const ITERATIONS = 600000;
 let telechargement;
-const chargerCoffre = () => telechargement ??= fetch('coffre.bin?v=my0u0eno').then((r) => { if (!r.ok) throw new Error('coffre'); return r.arrayBuffer(); }).catch((e) => { telechargement = null; throw e; });
+const chargerCoffre = () => telechargement ??= fetch('coffre.bin?v=my1d36qi').then((r) => { if (!r.ok) throw new Error('coffre'); return r.arrayBuffer(); }).catch((e) => { telechargement = null; throw e; });
 chargerCoffre().catch(() => {});
 const $ = (id) => document.getElementById(id);
 const plaque = $('plaque'), champ = $('code'), cases = [...document.querySelectorAll('.cases span')];
@@ -280,7 +285,7 @@ $('indice').addEventListener('click', () => {
 
 // La fin du lien (apres #) contient une cle au hasard : sans elle, le code seul ne suffit pas
 let cleLien = location.hash.slice(1);
-try { if (cleLien) localStorage.setItem('cle', cleLien); else cleLien = localStorage.getItem('cle') ?? ''; } catch {}
+try { if (cleLien) stock().setItem('cle', cleLien); else cleLien = stock().getItem('cle') ?? ''; } catch {}
 let cleOuverte;
 async function dechiffrer(code) {
   const coffre = new Uint8Array(await chargerCoffre());
@@ -323,8 +328,8 @@ plaque.addEventListener('submit', async (e) => {
 
 const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const memoire = {
-  vu() { try { return localStorage.getItem('wrapped-vu') === '1'; } catch { return false; } },
-  noter() { try { localStorage.setItem('wrapped-vu', '1'); } catch {} }
+  vu() { try { return stock().getItem('wrapped-vu') === '1'; } catch { return false; } },
+  noter() { try { stock().setItem('wrapped-vu', '1'); } catch {} }
 };
 let wrapped, ecrans, numero = 0, jours = 0;
 
@@ -370,6 +375,13 @@ function construireMaison(dedans) {
   maison.id = 'maison'; maison.hidden = true;
   maison.innerHTML = `<div class="numero"><h1 tabindex="-1">Chez nous</h1><strong>${jours.toLocaleString('fr-FR')}</strong></div>
     <div class="fenetres"></div>`;
+  if (demo) {
+    const note = document.createElement('div'), zero = document.createElement('button');
+    note.className = 'demo'; note.textContent = 'Démo : rien n’est gardé.';
+    zero.type = 'button'; zero.textContent = 'Recommencer à zéro'; zero.addEventListener('click', () => location.reload());
+    note.append(zero); maison.querySelector('.numero').after(note);
+    dedans.querySelector('#capsule .intro').textContent += ' Ici c’est la démo : n’écris pas ton vrai mot, il serait perdu.';
+  }
   const ajouter = (id, nom, etat) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'fenetre'; b.dataset.vue = id;
@@ -433,9 +445,9 @@ function preparerGlobe(racine) {
   const pastilles = [...album.querySelectorAll('.lieux button')], partir = depart.querySelector('button');
   // La chasse au tresor apparait (ici et dans la maison) quand les voyages ont tous ete visites
   let visites = new Set();
-  try { visites = new Set(JSON.parse(localStorage.getItem('voyages') ?? '[]')); } catch {}
+  try { visites = new Set(JSON.parse(stock().getItem('voyages') ?? '[]')); } catch {}
   const montrerChasse = () => { racine.querySelector('.fenetre[data-vue="chasse"]').hidden = depart.querySelector('.suite-chasse').hidden = lieux.some((_, i) => !visites.has(i)); };
-  const visite = (i) => { visites.add(i); try { localStorage.setItem('voyages', JSON.stringify([...visites])); } catch {} montrerChasse(); };
+  const visite = (i) => { visites.add(i); try { stock().setItem('voyages', JSON.stringify([...visites])); } catch {} montrerChasse(); };
   depart.querySelector('.suite-chasse button').addEventListener('click', () => aller('chasse'));
   montrerChasse();
   const RAD = Math.PI / 180, ENSEMBLE = { lon: -24, lat: 40, zoom: 1 };
@@ -635,7 +647,7 @@ async function remplirGalerie(galerie) {
   attente.className = 'attente'; attente.setAttribute('role', 'status'); attente.textContent = 'Les photos arrivent...';
   galerie.append(attente);
   try {
-    const r = await fetch(galerie.dataset.fichier + '?v=my0u0eno');
+    const r = await fetch(galerie.dataset.fichier + '?v=my1d36qi');
     if (!r.ok) throw new Error('galerie');
     const tout = new Uint8Array(await r.arrayBuffer());
     const clair = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: tout.subarray(0, 12) }, cleOuverte, tout.subarray(12));
@@ -665,8 +677,8 @@ async function remplirGalerie(galerie) {
 /* Nos bons : l'etat est garde sur le telephone, le message WhatsApp previent l'autre */
 function preparerBons(racine) {
   let utilises = {};
-  try { utilises = JSON.parse(localStorage.getItem('bons') ?? '{}'); } catch {}
-  const garder = () => { try { localStorage.setItem('bons', JSON.stringify(utilises)); } catch {} };
+  try { utilises = JSON.parse(stock().getItem('bons') ?? '{}'); } catch {}
+  const garder = () => { try { stock().setItem('bons', JSON.stringify(utilises)); } catch {} };
   racine.querySelectorAll('.bon').forEach((bon) => {
     const id = bon.dataset.bon, nom = bon.querySelector('h2').textContent, phrase = bon.querySelector('p').textContent;
     const haut = document.createElement('div'), souche = document.createElement('div');
@@ -748,8 +760,8 @@ let maintenant = async () => { try { const d = new Date((await fetch(location.pa
 function preparerCapsule(racine) {
   const piece = racine.querySelector('#capsule'), scelles = JSON.parse(piece.querySelector('.scelles').textContent);
   const [a, m, j] = piece.dataset.date.split('-').map(Number), jourJ = new Date(a, m - 1, j), quand = '1er\u00a0janvier\u00a02028';
-  const lire = (k) => { try { return localStorage.getItem(k) ?? ''; } catch { return ''; } };
-  const ecrire = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); return true; } catch { return false; } };
+  const lire = (k) => { try { return stock().getItem(k) ?? ''; } catch { return ''; } };
+  const ecrire = (k, v) => { try { if (v) stock().setItem(k, v); else stock().removeItem(k); return true; } catch { return false; } };
   const element = (balise, texte, classe, action) => {
     const el = document.createElement(balise);
     if (balise === 'button') el.type = 'button';
@@ -843,8 +855,8 @@ function preparerChasse(racine) {
   const { mot, indices } = JSON.parse(q('.plan').textContent), cases = [...q('.mot').children], fin = indices.length;
   // n : lettres trouvees ; enCours : la bande est affichee ; aide : la ville est donnee ; lu : la lettre est ouverte
   let etat = { n: 0, enCours: false, aide: false, lu: false };
-  try { etat = { ...etat, ...JSON.parse(localStorage.getItem('chasse') ?? '{}') }; } catch {}
-  const garder = () => { try { localStorage.setItem('chasse', JSON.stringify(etat)); } catch {} };
+  try { etat = { ...etat, ...JSON.parse(stock().getItem('chasse') ?? '{}') }; } catch {}
+  const garder = () => { try { stock().setItem('chasse', JSON.stringify(etat)); } catch {} };
   const bande = document.createElement('aside');
   bande.className = 'bande'; bande.setAttribute('aria-label', 'La chasse au trésor'); bande.hidden = true;
   bande.innerHTML = '<p class="dit" role="status"></p><p class="texte"></p><div class="outils"><button type="button" class="aider">Aide</button><button type="button" class="pause">Pause</button></div>';
