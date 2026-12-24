@@ -252,7 +252,7 @@ button:focus-visible { outline: 3px solid var(--ciel); outline-offset: 3px; }
 <script>
 const ITERATIONS = 600000;
 let telechargement;
-const chargerCoffre = () => telechargement ??= fetch('coffre.bin?v=my0tvxqy').then((r) => { if (!r.ok) throw new Error('coffre'); return r.arrayBuffer(); }).catch((e) => { telechargement = null; throw e; });
+const chargerCoffre = () => telechargement ??= fetch('coffre.bin?v=my0u0eno').then((r) => { if (!r.ok) throw new Error('coffre'); return r.arrayBuffer(); }).catch((e) => { telechargement = null; throw e; });
 chargerCoffre().catch(() => {});
 const $ = (id) => document.getElementById(id);
 const plaque = $('plaque'), champ = $('code'), cases = [...document.querySelectorAll('.cases span')];
@@ -561,6 +561,8 @@ function preparerGlobe(racine) {
   function redessiner() { demande ||= requestAnimationFrame(image); }
 
   function voler(b, zoom, options) {
+    // Si on part avant le premier affichage, la taille n'est pas encore connue
+    if (!L) { L = toile.clientWidth || 300; H = toile.clientHeight || 300; }
     const a = vecteur(camera.lon, camera.lat), d = angle(a, b), za = camera.zoom;
     // Assez de recul pour voir le depart et l'arrivee en meme temps
     const milieu = Math.max(.95, Math.min(za, zoom, .7 * L / 2 / (Math.min(L, H) * .43 * Math.sin(Math.max(d, .001) / 2))));
@@ -633,7 +635,7 @@ async function remplirGalerie(galerie) {
   attente.className = 'attente'; attente.setAttribute('role', 'status'); attente.textContent = 'Les photos arrivent...';
   galerie.append(attente);
   try {
-    const r = await fetch(galerie.dataset.fichier + '?v=my0tvxqy');
+    const r = await fetch(galerie.dataset.fichier + '?v=my0u0eno');
     if (!r.ok) throw new Error('galerie');
     const tout = new Uint8Array(await r.arrayBuffer());
     const clair = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: tout.subarray(0, 12) }, cleOuverte, tout.subarray(12));
