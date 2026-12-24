@@ -257,7 +257,7 @@ const demo = new URLSearchParams(location.search).has('demo'), essai = new Map()
 const stock = () => demo ? { getItem: (k) => essai.get(k) ?? null, setItem: (k, v) => { essai.set(k, String(v)); }, removeItem: (k) => { essai.delete(k); } } : localStorage;
 const ITERATIONS = 600000;
 let telechargement;
-const chargerCoffre = () => telechargement ??= fetch('coffre.bin?v=my1d36qi').then((r) => { if (!r.ok) throw new Error('coffre'); return r.arrayBuffer(); }).catch((e) => { telechargement = null; throw e; });
+const chargerCoffre = () => telechargement ??= fetch('coffre.bin?v=my1dcxe6').then((r) => { if (!r.ok) throw new Error('coffre'); return r.arrayBuffer(); }).catch((e) => { telechargement = null; throw e; });
 chargerCoffre().catch(() => {});
 const $ = (id) => document.getElementById(id);
 const plaque = $('plaque'), champ = $('code'), cases = [...document.querySelectorAll('.cases span')];
@@ -481,8 +481,10 @@ function preparerGlobe(racine) {
       if (visible) c.closePath();
       k = fin;
     }
-    c.fillStyle = '#fff0d6'; c.fill();
-    c.strokeStyle = '#5d8272'; c.lineWidth = 1; c.lineJoin = 'round'; c.stroke();
+    // Le trait passe derriere la terre, un peu elargie : sinon il efface les bandes etroites comme l'Amerique centrale
+    c.lineJoin = 'round';
+    c.strokeStyle = '#5d8272'; c.lineWidth = 3.4; c.stroke();
+    c.strokeStyle = c.fillStyle = '#fff0d6'; c.lineWidth = 1.4; c.stroke(); c.fill();
   }
 
   // Le vol s'eleve au-dessus du sol au milieu du trajet
@@ -513,23 +515,82 @@ function preparerGlobe(racine) {
     c.restore();
   }
 
+  // Plaques : chacune pres de son point, sans se recouvrir. S'il faut l'eloigner, un petit trait la relie
+  const PLACES = [13, 20, 28, 38, 50, 64].flatMap((d) => [[0, -1], [0, 1], [1, 0], [-1, 0], [1, -1], [-1, -1], [1, 1], [-1, 1]].map(([x, y]) => ({ x, y, d })));
+  let plaques = [], choix = new Map(), mesure = Infinity, signature = '';
+  const boite = (v, k) => [v.p[0] - v.l / 2 + k.x * (k.y ? v.l / 2 - 8 + (k.d - 13) * .6 : v.l / 2 + k.d), v.p[1] - v.h / 2 + k.y * (v.h / 2 + k.d), v.l, v.h];
+  const ecart = ([x, y, l, h], p) => Math.hypot(Math.max(x - p[0], 0, p[0] - x - l), Math.max(y - p[1], 0, p[1] - y - h));
+  const attache = ([x, y, l, h], p) => [Math.max(x + 8, Math.min(x + l - 8, p[0])), Math.max(y + 4, Math.min(y + h - 4, p[1]))];
+  // Cout d'une place : 1000 = impossible (dehors, sur un autre nom ou sur un autre point)
+  const preparer = (v, k) => { const b = boite(v, k), a = attache(b, v.p); return { k, b, trait: k.d > 13 ? [.15, .3, .45, .6, .75, .9].map((t) => [v.p[0] + (a[0] - v.p[0]) * t, v.p[1] + (a[1] - v.p[1]) * t]) : [] }; };
+  function coutSeul(v, { k, b, trait }, vus) {
+    if (b[0] < 4 || b[1] < 4 || b[0] + b[2] > L - 4 || b[1] + b[3] > H - 4) return 5000;
+    let n = k.d - 13;
+    const sien = ecart(b, v.p);
+    for (const w of vus) {
+      if (w === v) continue;
+      const e = ecart(b, w.p);
+      if (e < 9) n += 1000; else if (e <= sien + 2) n += 25;
+      if (trait.some((t) => Math.hypot(t[0] - w.p[0], t[1] - w.p[1]) < 9)) n += 60;
+    }
+    return n;
+  }
+  function coutDeux(f, g) {
+    const b = f.b, q = g.b;
+    if (b[0] < q[0] + q[2] + 4 && q[0] < b[0] + b[2] + 4 && b[1] < q[1] + q[3] + 4 && q[1] < b[1] + b[3] + 4) return 1000;
+    const croise = f.trait.some((t) => g.trait.some((u) => Math.hypot(t[0] - u[0], t[1] - u[1]) < 5));
+    return (f.trait.some((t) => ecart(q, t) < 2) || g.trait.some((t) => ecart(b, t) < 2) ? 250 : 0) + (croise ? 80 : 0);
+  }
+  const total = (vus, places) => {
+    const f = vus.filter((v) => places.has(v.i)).map((v) => [v, preparer(v, places.get(v.i))]);
+    let n = (vus.length - f.length) * 900;
+    f.forEach(([v, x], a) => { n += coutSeul(v, x, vus); for (let b = 0; b < a; b++) n += coutDeux(x, f[b][1]); });
+    return n;
+  };
+  // Cherche la meilleure combinaison, en abandonnant les pistes deja plus cheres que la meilleure trouvee
+  function placer(vus) {
+    const offres = vus.map((v) => [...PLACES.map((k) => preparer(v, k)).map((f) => ({ f, c: coutSeul(v, f, vus) })).filter((x) => x.c < 1000).sort((a, b) => a.c - b.c).slice(0, 26), { f: null, c: 900 }]);
+    const reste = offres.map((_, i) => offres.slice(i).reduce((n, o) => n + o[0].c, 0)); reste.push(0);
+    let essais = 0, prix = Infinity, mieux = [];
+    const pris = [];
+    (function suivant(i, n) {
+      if (i === offres.length) { prix = n; mieux = [...pris]; return; }
+      for (const { f, c } of offres[i]) {
+        if (n + c + reste[i + 1] >= prix || ++essais > 30000) return;
+        let m = n + c;
+        if (f) for (const g of pris) if (g && m < prix) m += coutDeux(f, g);
+        if (m + reste[i + 1] >= prix) continue;
+        pris.push(f); suivant(i + 1, m); pris.pop();
+      }
+    })(0, 0);
+    choix = new Map(); vus.forEach((v, i) => { if (mieux[i]) choix.set(v.i, mieux[i].k); }); mesure = prix;
+  }
   function dessinerLieux() {
-    const pris = [], but = vol ? vol.vers : ici;
-    const ordre = lieux.map((_, i) => i).sort((a, b) => (b === but) - (a === but) || a - b);
-    const vus = ordre.map((i) => ({ i, p: projeter(lieux[i].v) })).filter(({ p }) => p[2] > .12);
-    for (const { i, p } of vus) {
+    const but = vol ? vol.vers : ici;
+    c.font = '16px "Abril Fatface", Georgia, serif'; c.textBaseline = 'middle'; c.textAlign = 'center';
+    const vus = lieux.map((l, i) => ({ i, p: projeter(l.v), l: c.measureText(l.nom).width + 20, h: 28 })).filter(({ p }) => p[2] > .12 && p[0] > -20 && p[1] > -20 && p[0] < L + 20 && p[1] < H + 20);
+    // Deux villes voisines (New York et Philadelphie) : les points s'ecartent juste assez pour se voir tous les deux
+    for (let tour = 0; tour < 6; tour++) for (let a = 0; a < vus.length; a++) for (let b = a + 1; b < vus.length; b++) {
+      const A = vus[a].p, B = vus[b].p, dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy) || .01, manque = (16 - d) / 2;
+      if (manque > 0) { A[0] -= dx / d * manque; A[1] -= dy / d * manque; B[0] += dx / d * manque; B[1] += dy / d * manque; }
+    }
+    // Les noms ne changent de place que si l'ancienne ne va plus, pour ne pas sauter pendant que le globe tourne
+    const sig = vus.map((v) => v.i).join() + !!vol + ici + L;
+    if (sig !== signature || total(vus, choix) > mesure + 60) { signature = sig; placer(vus); }
+    plaques = vus.map((v) => {
+      const k = choix.get(v.i);
+      // Pendant un vol, seulement le nom de l'arrivee et ceux qui tiennent tout pres
+      if (!k || (vol && v.i !== but && k.d > 13)) return { i: v.i, p: v.p };
+      const [x, y, l, h] = boite(v, k); return { i: v.i, p: v.p, x, y, l, h, loin: k.d > 13 };
+    });
+    c.strokeStyle = '#f6f8fd'; c.lineWidth = 2;
+    for (const { p, x, y, l, h, loin } of plaques) if (loin) { c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(Math.max(x + 8, Math.min(x + l - 8, p[0])), Math.max(y + 4, Math.min(y + h - 4, p[1]))); c.stroke(); }
+    for (const { i, p } of plaques) {
       c.beginPath(); c.arc(p[0], p[1], i === but ? 8 : 6, 0, 7); c.fillStyle = i === but ? '#f2bd55' : '#1c3a8c'; c.fill();
       c.lineWidth = 2.5; c.strokeStyle = '#f6f8fd'; c.stroke();
     }
-    // Plaques emaillees : jamais deux l'une sur l'autre
-    c.font = '16px "Abril Fatface", Georgia, serif'; c.textBaseline = 'middle'; c.textAlign = 'center';
-    for (const { i, p } of vus) {
-      const l = c.measureText(lieux[i].nom).width + 20, h = 28;
-      const place = [[p[0] - l / 2, p[1] - h - 13], [p[0] - l / 2, p[1] + 13], [p[0] + 14, p[1] - h / 2], [p[0] - l - 14, p[1] - h / 2]].find(([x, y]) =>
-        x > 4 && y > 4 && x + l < L - 4 && y + h < H - 4 && !pris.some((q) => x < q[0] + q[2] + 4 && q[0] < x + l + 4 && y < q[1] + q[3] + 4 && q[1] < y + h + 4)
-        && !vus.some((v) => v.i !== i && v.p[0] > x - 8 && v.p[0] < x + l + 8 && v.p[1] > y - 8 && v.p[1] < y + h + 8));
-      if (!place) continue;
-      const [x, y] = place; pris.push([x, y, l, h]);
+    for (const { i, x, y, l, h } of plaques) {
+      if (x === undefined) continue;
       c.fillStyle = '#1c3a8c'; c.beginPath(); c.roundRect(x, y, l, h, 6); c.fill();
       c.strokeStyle = '#f6f8fd'; c.lineWidth = 1.25; c.beginPath(); c.roundRect(x + 2.5, y + 2.5, l - 5, h - 5, 4); c.stroke();
       c.fillStyle = '#f6f8fd'; c.fillText(lieux[i].nom, x + l / 2, y + h / 2 + 1);
@@ -547,7 +608,7 @@ function preparerGlobe(racine) {
     const mer = c.createRadialGradient(L / 2 - R * .35, H / 2 - R * .4, R * .1, L / 2, H / 2, R);
     mer.addColorStop(0, '#b4cfc2'); mer.addColorStop(1, '#8db3a2');
     c.beginPath(); c.arc(L / 2, H / 2, R, 0, 7); c.fillStyle = mer; c.fill();
-    dessinerTerres();
+    c.save(); c.clip(); dessinerTerres(); c.restore(); // rien ne depasse du globe
     const ombre = c.createRadialGradient(L / 2 - R * .25, H / 2 - R * .3, R * .5, L / 2, H / 2, R);
     ombre.addColorStop(0, '#1a254700'); ombre.addColorStop(1, '#1a254780');
     c.beginPath(); c.arc(L / 2, H / 2, R, 0, 7); c.fillStyle = ombre; c.fill();
@@ -626,8 +687,9 @@ function preparerGlobe(racine) {
     const tape = prise && !prise.bouge; prise = null;
     if (!tape) return;
     const cadre = toile.getBoundingClientRect(), x = e.clientX - cadre.left, y = e.clientY - cadre.top;
-    const [proche] = lieux.map((l, i) => { const p = projeter(l.v); return { i, d: p[2] > 0 ? Math.hypot(p[0] - x, p[1] - y) : Infinity }; }).sort((a, b) => a.d - b.d);
-    if (proche.d < 30) visiter(proche.i);
+    const nom = plaques.find((q) => x > q.x && x < q.x + q.l && y > q.y && y < q.y + q.h);
+    const [proche] = plaques.map((q) => ({ i: q.i, d: Math.hypot(q.p[0] - x, q.p[1] - y) })).sort((a, b) => a.d - b.d);
+    if (nom) visiter(nom.i); else if (proche?.d < 30) visiter(proche.i);
   });
   // Se declenche aussi quand la page redevient visible
   new ResizeObserver(() => {
@@ -647,7 +709,7 @@ async function remplirGalerie(galerie) {
   attente.className = 'attente'; attente.setAttribute('role', 'status'); attente.textContent = 'Les photos arrivent...';
   galerie.append(attente);
   try {
-    const r = await fetch(galerie.dataset.fichier + '?v=my1d36qi');
+    const r = await fetch(galerie.dataset.fichier + '?v=my1dcxe6');
     if (!r.ok) throw new Error('galerie');
     const tout = new Uint8Array(await r.arrayBuffer());
     const clair = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: tout.subarray(0, 12) }, cleOuverte, tout.subarray(12));
