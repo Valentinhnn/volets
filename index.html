@@ -111,7 +111,7 @@ body { font: 400 1.0625rem/1.5 var(--texte); color: var(--encre); background: li
 .chercher { background: var(--email); color: var(--blanc); }
 .coup, .refaire { margin-top: .6rem; background: var(--blanc); color: var(--email-fonce); }
 /* La feuille est dans la fenetre. Volets fermes, la fenetre garde sa taille ; lettre ouverte (.lue), elle s'allonge avec le texte */
-.vitre.tresor { display: grid; grid-template-rows: minmax(0, 1fr); width: min(100% - 2.4rem, 24rem); height: auto; aspect-ratio: 4 / 5; margin: 2.2rem auto 2.8rem; }
+.vitre.tresor { display: grid; grid-template-rows: minmax(0, 1fr); width: min(100% - 2.4rem, 24rem); height: auto; aspect-ratio: 4 / 5; margin: clamp(2.2rem, 7vw, 3.6rem) auto clamp(2.8rem, 8vw, 3.8rem); }
 .tresor .volet { transition-duration: 1.4s; }
 .tresor.ouverte .gauche { transform: rotateY(-104deg); }
 .tresor.ouverte .droite { transform: rotateY(104deg); }
@@ -232,6 +232,8 @@ button:focus-visible { outline: 3px solid var(--ciel); outline-offset: 3px; }
 #texte-indice { margin-top: .85rem; padding: .85rem 1rem; background: var(--ciel); color: var(--encre); border-radius: 8px; font-weight: 600; text-wrap: balance; word-spacing: .1em; }
 .rate .cases { animation: non .4s; }
 @keyframes non { 25% { transform: translateX(-8px); } 50% { transform: translateX(7px); } 75% { transform: translateX(-4px); } }
+/* Ordi portable peu haut : le wrapped se resserre pour tenir en entier */
+@media (min-width: 700px) and (max-height: 720px) { .ecran { gap: .6rem; padding: 3.5rem 1.75rem 1.5rem; } .ecran h2.geant { font-size: 4.5rem; } .ecran .nombre { font-size: 7.5rem; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01s !important; animation: none !important; } }
 </style>
 </head>
@@ -259,7 +261,7 @@ const demo = new URLSearchParams(location.search).has('demo'), essai = new Map()
 const stock = () => demo ? { getItem: (k) => essai.get(k) ?? null, setItem: (k, v) => { essai.set(k, String(v)); }, removeItem: (k) => { essai.delete(k); } } : localStorage;
 const ITERATIONS = 600000;
 let telechargement;
-const chargerCoffre = () => telechargement ??= fetch('coffre.bin?v=my2yau8k').then((r) => { if (!r.ok) throw new Error('coffre'); return r.arrayBuffer(); }).catch((e) => { telechargement = null; throw e; });
+const chargerCoffre = () => telechargement ??= fetch('coffre.bin?v=my3gbnct').then((r) => { if (!r.ok) throw new Error('coffre'); return r.arrayBuffer(); }).catch((e) => { telechargement = null; throw e; });
 chargerCoffre().catch(() => {});
 const $ = (id) => document.getElementById(id);
 const plaque = $('plaque'), champ = $('code'), cases = [...document.querySelectorAll('.cases span')];
@@ -711,7 +713,7 @@ async function remplirGalerie(galerie) {
   attente.className = 'attente'; attente.setAttribute('role', 'status'); attente.textContent = 'Les photos arrivent...';
   galerie.append(attente);
   try {
-    const r = await fetch(galerie.dataset.fichier + '?v=my2yau8k');
+    const r = await fetch(galerie.dataset.fichier + '?v=my3gbnct');
     if (!r.ok) throw new Error('galerie');
     const tout = new Uint8Array(await r.arrayBuffer());
     const clair = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: tout.subarray(0, 12) }, cleOuverte, tout.subarray(12));
